@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
-import { AlertCircle, AlertTriangle, AlertOctagon, CheckCircle, X, ThumbsUp, ThumbsDown, Edit, MoreData, Flag } from "lucide-react";
+import { AlertCircle, AlertTriangle, AlertOctagon, CheckCircle, X, ThumbsUp, ThumbsDown, Edit, Search, Flag } from "lucide-react";
 import { ValidationItem } from './ValidationWorkspace';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { toast } from "@/hooks/use-toast";
@@ -19,13 +19,19 @@ interface DataReviewPanelProps {
   onClose: () => void;
   onStatusChange: (status: ValidationItem['status']) => void;
   onAssign: (assignee: string) => void;
+  onShowSourceReliability?: () => void;
+  onShowDataImpact?: () => void;
+  onShowExpertReview?: () => void;
 }
 
 export const DataReviewPanel: React.FC<DataReviewPanelProps> = ({
   item,
   onClose,
   onStatusChange,
-  onAssign
+  onAssign,
+  onShowSourceReliability,
+  onShowDataImpact,
+  onShowExpertReview
 }) => {
   const [notes, setNotes] = useState('');
   const [reviewDecision, setReviewDecision] = useState<string>('');
@@ -231,9 +237,14 @@ export const DataReviewPanel: React.FC<DataReviewPanelProps> = ({
                 </CardContent>
               </Card>
               
-              <Card>
+              <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={onShowSourceReliability}>
                 <CardHeader className="pb-2">
-                  <CardTitle className="text-base">Source Information</CardTitle>
+                  <CardTitle className="text-base flex justify-between">
+                    <span>Source Information</span>
+                    <Button variant="ghost" size="sm" className="h-6 p-0">
+                      <span className="text-xs text-blue-500">View Details</span>
+                    </Button>
+                  </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-4 gap-2 mb-3">
@@ -266,9 +277,14 @@ export const DataReviewPanel: React.FC<DataReviewPanelProps> = ({
             </TabsContent>
             
             <TabsContent value="context" className="space-y-4">
-              <Card>
+              <Card className="cursor-pointer hover:shadow-md transition-shadow" onClick={onShowDataImpact}>
                 <CardHeader className="pb-2">
-                  <CardTitle className="text-base">Related Data Points</CardTitle>
+                  <CardTitle className="text-base flex justify-between">
+                    <span>Related Data Points</span>
+                    <Button variant="ghost" size="sm" className="h-6 p-0">
+                      <span className="text-xs text-blue-500">View Impact Analysis</span>
+                    </Button>
+                  </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-2">
@@ -470,12 +486,13 @@ export const DataReviewPanel: React.FC<DataReviewPanelProps> = ({
               size="sm"
               onClick={() => onStatusChange('Needs More Data')}
             >
-              <MoreData className="h-4 w-4 mr-2" />
+              <Search className="h-4 w-4 mr-2" />
               Request Data
             </Button>
             <Button 
               variant="outline" 
               size="sm"
+              onClick={onShowExpertReview}
             >
               <Flag className="h-4 w-4 mr-2" />
               Expert Review

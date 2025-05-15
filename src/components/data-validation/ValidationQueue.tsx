@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { MoreHorizontal, AlertCircle, AlertTriangle, AlertOctagon, CheckCircle, MoreData, User } from "lucide-react";
+import { MoreHorizontal, AlertCircle, AlertTriangle, AlertOctagon, CheckCircle, Search, User } from "lucide-react";
 import { ValidationItem } from './ValidationWorkspace';
 import { 
   Pagination, 

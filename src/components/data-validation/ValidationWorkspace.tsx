@@ -5,6 +5,9 @@ import { ValidationQueue } from './ValidationQueue';
 import { ValidationBoard } from './ValidationBoard';
 import { DataReviewPanel } from './DataReviewPanel';
 import { ValidationMetrics } from './ValidationMetrics';
+import { SourceReliabilityModal } from './SourceReliabilityModal';
+import { DataImpactModal } from './DataImpactModal';
+import { ExpertReviewModal } from './ExpertReviewModal';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/hooks/use-toast";
 
@@ -28,6 +31,9 @@ export const ValidationWorkspace = () => {
   const [selectedItem, setSelectedItem] = useState<ValidationItem | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [showReviewPanel, setShowReviewPanel] = useState(false);
+  const [showSourceReliability, setShowSourceReliability] = useState(false);
+  const [showDataImpact, setShowDataImpact] = useState(false);
+  const [showExpertReview, setShowExpertReview] = useState(false);
   
   // Mock data - in a real app, this would come from an API
   const [validationItems, setValidationItems] = useState<ValidationItem[]>([
@@ -168,6 +174,24 @@ export const ValidationWorkspace = () => {
     });
   };
 
+  const handleShowSourceReliability = () => {
+    if (selectedItem) {
+      setShowSourceReliability(true);
+    }
+  };
+
+  const handleShowDataImpact = () => {
+    if (selectedItem) {
+      setShowDataImpact(true);
+    }
+  };
+
+  const handleShowExpertReview = () => {
+    if (selectedItem) {
+      setShowExpertReview(true);
+    }
+  };
+
   return (
     <div className="h-full flex flex-col">
       <ValidationHeader 
@@ -215,12 +239,42 @@ export const ValidationWorkspace = () => {
               onClose={handleCloseReviewPanel} 
               onStatusChange={(newStatus) => handleStatusChange(selectedItem.id, newStatus)}
               onAssign={(assignee) => handleAssign(selectedItem.id, assignee)}
+              onShowSourceReliability={handleShowSourceReliability}
+              onShowDataImpact={handleShowDataImpact}
+              onShowExpertReview={handleShowExpertReview}
             />
           </div>
         )}
       </div>
       
       <ValidationMetrics />
+      
+      {/* Modals */}
+      {selectedItem && (
+        <>
+          <SourceReliabilityModal 
+            sourceName={selectedItem.source}
+            isOpen={showSourceReliability}
+            onClose={() => setShowSourceReliability(false)}
+          />
+          
+          <DataImpactModal 
+            dataType={selectedItem.dataType}
+            location={selectedItem.location}
+            oldValue={selectedItem.oldValue}
+            newValue={selectedItem.newValue}
+            isOpen={showDataImpact}
+            onClose={() => setShowDataImpact(false)}
+          />
+          
+          <ExpertReviewModal
+            itemId={selectedItem.id}
+            dataType={selectedItem.dataType}
+            isOpen={showExpertReview}
+            onClose={() => setShowExpertReview(false)}
+          />
+        </>
+      )}
     </div>
   );
 };
