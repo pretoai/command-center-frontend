@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -82,7 +81,7 @@ export const MetricDetailView: React.FC<MetricDetailViewProps> = ({
           className="w-full"
         >
           <div className="border-b">
-            <ScrollArea className="w-full" orientation="horizontal">
+            <ScrollArea className="w-full">
               <TabsList className="px-6">
                 <TabsTrigger value="overview" className="flex items-center">
                   <FileText className="h-4 w-4 mr-2" />

@@ -1,15 +1,103 @@
 
 import React from 'react';
 import DashboardLayout from '@/components/layout/DashboardLayout';
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Search, Plus, LayoutGrid, List } from "lucide-react";
 
 const CityManagementPage = () => {
   return (
     <DashboardLayout>
-      <div className="p-6">
-        <h1 className="text-2xl font-semibold">City Management</h1>
-        <p className="text-muted-foreground mt-2">
-          This page will allow you to add, configure, and manage cities in the safety data collection system.
-        </p>
+      <div className="flex flex-col h-full">
+        <div className="p-6 border-b">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-semibold">City Management</h1>
+              <div className="flex items-center mt-1 text-sm text-muted-foreground">
+                <span>24 active cities</span>
+                <span className="mx-2">•</span>
+                <Badge variant="outline" className="text-xs">Global Coverage: 68%</Badge>
+              </div>
+            </div>
+            
+            <div className="flex items-center space-x-2">
+              <Button size="sm" onClick={() => alert("Coming soon: Add city workflow")}>
+                <Plus className="h-4 w-4 mr-2" />
+                Add City
+              </Button>
+            </div>
+          </div>
+          
+          <div className="mt-4 flex items-center justify-between">
+            <div className="w-80">
+              <div className="relative">
+                <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input placeholder="Search cities..." className="pl-8" />
+              </div>
+            </div>
+            
+            <div className="flex items-center space-x-2">
+              <Button variant="ghost" size="sm" className="h-9 w-9 p-0">
+                <List className="h-5 w-5" />
+              </Button>
+              <Button variant="ghost" size="sm" className="h-9 w-9 p-0">
+                <LayoutGrid className="h-5 w-5" />
+              </Button>
+            </div>
+          </div>
+        </div>
+        
+        <div className="px-6 py-3 bg-muted/30 border-b flex items-center justify-between">
+          <div className="text-sm text-muted-foreground">
+            <span>Status:</span>
+          </div>
+          
+          <div className="flex items-center space-x-4">
+            <Button variant="ghost" size="sm" className="h-8 px-3">
+              <Badge className="mr-2 bg-green-500">18</Badge>
+              Active
+            </Button>
+            
+            <Button variant="ghost" size="sm" className="h-8 px-3">
+              <Badge className="mr-2 bg-yellow-500">5</Badge>
+              In Setup
+            </Button>
+            
+            <Button variant="ghost" size="sm" className="h-8 px-3">
+              <Badge className="mr-2 bg-gray-500">1</Badge>
+              Paused
+            </Button>
+          </div>
+        </div>
+        
+        <Tabs defaultValue="list" className="flex-1">
+          <div className="px-4 border-b">
+            <TabsList>
+              <TabsTrigger value="list">List View</TabsTrigger>
+              <TabsTrigger value="map">Map View</TabsTrigger>
+            </TabsList>
+          </div>
+          
+          <TabsContent value="list" className="p-6 flex-1">
+            <div className="border rounded-md p-8 text-center">
+              <h3 className="font-medium text-lg mb-2">City List View Coming Soon</h3>
+              <p className="text-muted-foreground">
+                This view will display a table of all cities with filtering and sorting options.
+              </p>
+            </div>
+          </TabsContent>
+          
+          <TabsContent value="map" className="p-6 flex-1">
+            <div className="border rounded-md p-8 text-center">
+              <h3 className="font-medium text-lg mb-2">City Map View Coming Soon</h3>
+              <p className="text-muted-foreground">
+                This view will display an interactive world map with city locations.
+              </p>
+            </div>
+          </TabsContent>
+        </Tabs>
       </div>
     </DashboardLayout>
   );
