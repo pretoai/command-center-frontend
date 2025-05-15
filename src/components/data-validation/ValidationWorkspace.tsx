@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { ValidationHeader } from './ValidationHeader';
 import { ValidationQueue } from './ValidationQueue';
@@ -7,12 +6,10 @@ import { DataReviewPanel } from './DataReviewPanel';
 import { ValidationMetrics } from './ValidationMetrics';
 import { SourceReliabilityModal } from './SourceReliabilityModal';
 import { DataImpactModal } from './DataImpactModal';
-import { ExpertReviewModal } from './ExpertReviewModal';
+import { ExpertReviewModal } from './expert-review/ExpertReviewModal';
 import { ValidationFilterDrawer } from './ValidationFilterDrawer';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/hooks/use-toast";
-import { Button } from "@/components/ui/button";
-import { Filter } from "lucide-react";
 
 export interface ValidationItem {
   id: string;
