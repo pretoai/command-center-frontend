@@ -1,0 +1,226 @@
+
+import React, { useState } from 'react';
+import { ValidationHeader } from './ValidationHeader';
+import { ValidationQueue } from './ValidationQueue';
+import { ValidationBoard } from './ValidationBoard';
+import { DataReviewPanel } from './DataReviewPanel';
+import { ValidationMetrics } from './ValidationMetrics';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { toast } from "@/hooks/use-toast";
+
+export interface ValidationItem {
+  id: string;
+  severity: 'Critical' | 'High' | 'Medium' | 'Low';
+  dataType: string;
+  location: string;
+  source: string;
+  detectionTime: string;
+  issueType: string;
+  assignedTo: string | null;
+  status: 'New' | 'In Review' | 'Needs More Data' | 'Validated' | 'Rejected';
+  oldValue?: number;
+  newValue?: number;
+  description: string;
+}
+
+export const ValidationWorkspace = () => {
+  const [view, setView] = useState<'list' | 'board'>('list');
+  const [selectedItem, setSelectedItem] = useState<ValidationItem | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showReviewPanel, setShowReviewPanel] = useState(false);
+  
+  // Mock data - in a real app, this would come from an API
+  const [validationItems, setValidationItems] = useState<ValidationItem[]>([
+    {
+      id: 'VAL-1001',
+      severity: 'Critical',
+      dataType: 'Crime Rate',
+      location: 'San Francisco, Downtown',
+      source: 'Police Department API',
+      detectionTime: '2025-05-14 08:32',
+      issueType: 'Anomaly',
+      assignedTo: null,
+      status: 'New',
+      oldValue: 42,
+      newValue: 87,
+      description: 'Sudden 107% increase in reported incidents'
+    },
+    {
+      id: 'VAL-1002',
+      severity: 'High',
+      dataType: 'Emergency Response Time',
+      location: 'New York, Midtown',
+      source: 'Emergency Services Database',
+      detectionTime: '2025-05-14 09:15',
+      issueType: 'Conflict',
+      assignedTo: 'John Smith',
+      status: 'In Review',
+      oldValue: 8.5,
+      newValue: 5.2,
+      description: 'Conflicting data sources report different response times'
+    },
+    {
+      id: 'VAL-1003',
+      severity: 'Medium',
+      dataType: 'Street Lighting',
+      location: 'Chicago, North Side',
+      source: 'Public Works Department',
+      detectionTime: '2025-05-14 07:45',
+      issueType: 'Missing Data',
+      assignedTo: null,
+      status: 'New',
+      description: 'Missing coverage data for 3 city blocks'
+    },
+    {
+      id: 'VAL-1004',
+      severity: 'Low',
+      dataType: 'Traffic Safety',
+      location: 'Los Angeles, Hollywood',
+      source: 'Transportation Department',
+      detectionTime: '2025-05-13 15:20',
+      issueType: 'Anomaly',
+      assignedTo: 'Jane Doe',
+      status: 'Validated',
+      oldValue: 89,
+      newValue: 76,
+      description: 'Safety score decreased but within expected seasonal variation'
+    },
+    {
+      id: 'VAL-1005',
+      severity: 'High',
+      dataType: 'Crime Rate',
+      location: 'Miami, South Beach',
+      source: 'Police Department API',
+      detectionTime: '2025-05-14 10:03',
+      issueType: 'Anomaly',
+      assignedTo: null,
+      status: 'New',
+      oldValue: 32,
+      newValue: 64,
+      description: 'Significant increase reported without contextual events'
+    },
+    {
+      id: 'VAL-1006',
+      severity: 'Medium',
+      dataType: 'Public Transit Safety',
+      location: 'Seattle, Downtown',
+      source: 'Transit Authority',
+      detectionTime: '2025-05-13 22:15',
+      issueType: 'Conflict',
+      assignedTo: 'Robert Johnson',
+      status: 'Needs More Data',
+      oldValue: 91,
+      newValue: 75,
+      description: 'Conflicting reports from different monitoring stations'
+    }
+  ]);
+
+  // Handler functions
+  const handleSearchChange = (query: string) => {
+    setSearchQuery(query);
+  };
+
+  const handleSelectItem = (item: ValidationItem) => {
+    setSelectedItem(item);
+    setShowReviewPanel(true);
+  };
+
+  const handleCloseReviewPanel = () => {
+    setSelectedItem(null);
+    setShowReviewPanel(false);
+  };
+
+  const handleStatusChange = (itemId: string, newStatus: ValidationItem['status']) => {
+    setValidationItems(items => 
+      items.map(item => 
+        item.id === itemId 
+          ? { ...item, status: newStatus } 
+          : item
+      )
+    );
+    
+    toast({
+      title: "Status Updated",
+      description: `Item ${itemId} has been moved to ${newStatus}`
+    });
+  };
+
+  const handleAssign = (itemId: string, assignee: string) => {
+    setValidationItems(items => 
+      items.map(item => 
+        item.id === itemId 
+          ? { ...item, assignedTo: assignee } 
+          : item
+      )
+    );
+    
+    toast({
+      title: "Item Assigned",
+      description: `Item ${itemId} has been assigned to ${assignee}`
+    });
+  };
+
+  const handleBatchAction = (action: string, selectedIds: string[]) => {
+    // Handle batch actions
+    toast({
+      title: "Batch Action",
+      description: `${action} applied to ${selectedIds.length} items`
+    });
+  };
+
+  return (
+    <div className="h-full flex flex-col">
+      <ValidationHeader 
+        pendingCount={validationItems.filter(item => item.status === 'New').length}
+        criticalCount={validationItems.filter(item => item.severity === 'Critical').length}
+        onSearch={handleSearchChange}
+        onBatchAction={handleBatchAction}
+      />
+      
+      <div className="flex-1 flex overflow-hidden">
+        <div className={`flex-1 transition-all ${showReviewPanel ? 'w-1/2' : 'w-full'}`}>
+          <Tabs defaultValue="list" value={view} onValueChange={(v) => setView(v as 'list' | 'board')} className="h-full flex flex-col">
+            <div className="px-4 py-2 border-b">
+              <TabsList>
+                <TabsTrigger value="list">List View</TabsTrigger>
+                <TabsTrigger value="board">Board View</TabsTrigger>
+              </TabsList>
+            </div>
+            
+            <TabsContent value="list" className="flex-1 overflow-auto m-0 p-0">
+              <ValidationQueue 
+                items={validationItems} 
+                searchQuery={searchQuery}
+                onSelectItem={handleSelectItem}
+                onStatusChange={handleStatusChange}
+                onAssign={handleAssign}
+              />
+            </TabsContent>
+            
+            <TabsContent value="board" className="flex-1 overflow-auto m-0 p-0">
+              <ValidationBoard 
+                items={validationItems}
+                searchQuery={searchQuery}
+                onSelectItem={handleSelectItem}
+                onStatusChange={handleStatusChange}
+              />
+            </TabsContent>
+          </Tabs>
+        </div>
+        
+        {showReviewPanel && selectedItem && (
+          <div className="w-1/2 border-l">
+            <DataReviewPanel 
+              item={selectedItem} 
+              onClose={handleCloseReviewPanel} 
+              onStatusChange={(newStatus) => handleStatusChange(selectedItem.id, newStatus)}
+              onAssign={(assignee) => handleAssign(selectedItem.id, assignee)}
+            />
+          </div>
+        )}
+      </div>
+      
+      <ValidationMetrics />
+    </div>
+  );
+};
