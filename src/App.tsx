@@ -10,6 +10,7 @@ import DataSourcesPage from "./pages/DataSourcesPage";
 import CollectionJobsPage from "./pages/CollectionJobsPage";
 import DataValidationPage from "./pages/DataValidationPage";
 import MetricConfigurationPage from "./pages/MetricConfigurationPage";
+import CityManagementPage from "./pages/CityManagementPage";
 
 const queryClient = new QueryClient();
 
@@ -25,7 +26,7 @@ const App = () => (
           <Route path="/collection-jobs" element={<CollectionJobsPage />} />
           <Route path="/data-validation" element={<DataValidationPage />} />
           <Route path="/metrics" element={<MetricConfigurationPage />} />
-          <Route path="/cities" element={<Index />} />
+          <Route path="/cities" element={<CityManagementPage />} />
           <Route path="/data-explorer" element={<Index />} />
           <Route path="/settings" element={<Index />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

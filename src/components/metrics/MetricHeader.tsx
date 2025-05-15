@@ -2,19 +2,37 @@
 import React from 'react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { DownloadIcon, UploadIcon, PlusIcon, LayoutListIcon, LayoutGridIcon } from "lucide-react";
+import { DownloadIcon, UploadIcon, PlusIcon, LayoutListIcon, LayoutGridIcon, MoreHorizontal } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { 
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface MetricHeaderProps {
   activeMetricsCount: number;
   onSearch: (query: string) => void;
   onViewChange: (view: 'list' | 'grid') => void;
+  onCreateMetric: () => void;
+  onExport: () => void;
+  onImport: () => void;
+  selectedCount: number;
+  onBatchActions: () => void;
 }
 
 export const MetricHeader: React.FC<MetricHeaderProps> = ({ 
   activeMetricsCount,
   onSearch,
-  onViewChange
+  onViewChange,
+  onCreateMetric,
+  onExport,
+  onImport,
+  selectedCount,
+  onBatchActions
 }) => {
   return (
     <div className="px-6 py-4 border-b">
@@ -25,22 +43,38 @@ export const MetricHeader: React.FC<MetricHeaderProps> = ({
             <span>{activeMetricsCount} active metrics</span>
             <span className="mx-2">•</span>
             <Badge variant="outline" className="text-xs">v2.4.1</Badge>
+            {selectedCount > 0 && (
+              <>
+                <span className="mx-2">•</span>
+                <Badge variant="secondary" className="text-xs">{selectedCount} selected</Badge>
+              </>
+            )}
           </div>
         </div>
         
         <div className="flex items-center space-x-2">
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="sm" onClick={onImport}>
             <UploadIcon className="h-4 w-4 mr-2" />
             Import
           </Button>
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="sm" onClick={onExport}>
             <DownloadIcon className="h-4 w-4 mr-2" />
             Export
           </Button>
-          <Button size="sm">
+          <Button size="sm" onClick={onCreateMetric}>
             <PlusIcon className="h-4 w-4 mr-2" />
             Create Metric
           </Button>
+          
+          {selectedCount > 0 && (
+            <Button 
+              variant="secondary" 
+              size="sm"
+              onClick={onBatchActions}
+            >
+              Actions ({selectedCount})
+            </Button>
+          )}
         </div>
       </div>
       

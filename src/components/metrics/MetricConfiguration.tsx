@@ -6,6 +6,13 @@ import { MetricGrid } from './MetricGrid';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MetricCategoryBar } from './MetricCategoryBar';
 import { MetricStatusSummary } from './MetricStatusSummary';
+import { CreateMetricWizard } from './CreateMetricWizard';
+import { EditMetricDrawer } from './EditMetricDrawer';
+import { MetricDetailView } from './MetricDetailView';
+import { MetricTestingInterface } from './MetricTestingInterface';
+import { ExportMetricModal } from './ExportMetricModal';
+import { BatchActionsModal } from './BatchActionsModal';
+import { toast } from "sonner";
 
 export interface Metric {
   id: string;
@@ -24,6 +31,18 @@ export const MetricConfiguration: React.FC = () => {
   const [view, setView] = useState<'list' | 'grid'>('list');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('all');
+  const [activeStatusFilter, setActiveStatusFilter] = useState<string | null>(null);
+  
+  // Selected metrics for batch actions
+  const [selectedMetricIds, setSelectedMetricIds] = useState<string[]>([]);
+  
+  // Modal states
+  const [createMetricOpen, setCreateMetricOpen] = useState(false);
+  const [detailViewMetric, setDetailViewMetric] = useState<Metric | null>(null);
+  const [editMetricDrawer, setEditMetricDrawer] = useState<Metric | null>(null);
+  const [testingMetric, setTestingMetric] = useState<Metric | null>(null);
+  const [exportOpen, setExportOpen] = useState(false);
+  const [batchActionsOpen, setBatchActionsOpen] = useState(false);
   
   // Mock data
   const [metrics, setMetrics] = useState<Metric[]>([
@@ -122,7 +141,58 @@ export const MetricConfiguration: React.FC = () => {
     setActiveCategory(category);
   };
 
-  // Get filtered metrics based on search query and active category
+  const handleStatusFilter = (status: string | null) => {
+    setActiveStatusFilter(status);
+  };
+
+  const handleCreateMetric = (metric: Metric) => {
+    setMetrics(prev => [metric, ...prev]);
+  };
+
+  const handleEditMetric = (updatedMetric: Metric) => {
+    setMetrics(prev => 
+      prev.map(metric => 
+        metric.id === updatedMetric.id ? updatedMetric : metric
+      )
+    );
+  };
+
+  const handleMetricSelection = (metricId: string, isSelected: boolean) => {
+    if (isSelected) {
+      setSelectedMetricIds(prev => [...prev, metricId]);
+    } else {
+      setSelectedMetricIds(prev => prev.filter(id => id !== metricId));
+    }
+  };
+
+  const handleSelectAllMetrics = (isSelected: boolean) => {
+    if (isSelected) {
+      const allIds = filteredMetrics.map(m => m.id);
+      setSelectedMetricIds(allIds);
+    } else {
+      setSelectedMetricIds([]);
+    }
+  };
+
+  const handleBatchAction = (action: string, status: string) => {
+    if (action === "status") {
+      setMetrics(prev => 
+        prev.map(metric => 
+          selectedMetricIds.includes(metric.id) 
+            ? { ...metric, status: status as 'Active' | 'Draft' | 'Deprecated' }
+            : metric
+        )
+      );
+    } else if (action === "delete") {
+      setMetrics(prev => prev.filter(metric => !selectedMetricIds.includes(metric.id)));
+      setSelectedMetricIds([]);
+      toast.success(`${selectedMetricIds.length} metrics deleted`);
+    } else if (action === "export") {
+      setExportOpen(true);
+    }
+  };
+
+  // Get filtered metrics based on search query, active category and status filter
   const filteredMetrics = metrics.filter(metric => {
     // Apply search filter
     if (searchQuery && !metric.name.toLowerCase().includes(searchQuery.toLowerCase())) {
@@ -131,6 +201,11 @@ export const MetricConfiguration: React.FC = () => {
 
     // Apply category filter
     if (activeCategory !== 'all' && metric.category !== activeCategory) {
+      return false;
+    }
+
+    // Apply status filter
+    if (activeStatusFilter && metric.status !== activeStatusFilter) {
       return false;
     }
 
@@ -148,13 +223,19 @@ export const MetricConfiguration: React.FC = () => {
         activeMetricsCount={activeCount}
         onSearch={handleSearchChange}
         onViewChange={setView}
+        onCreateMetric={() => setCreateMetricOpen(true)}
+        onExport={() => setExportOpen(true)}
+        onImport={() => toast.info("Import feature coming soon")}
+        selectedCount={selectedMetricIds.length}
+        onBatchActions={() => setBatchActionsOpen(true)}
       />
       
       <MetricStatusSummary
         activeCount={activeCount}
         draftCount={draftCount}
         deprecatedCount={deprecatedCount}
-        onFilterByStatus={() => {}} // To be implemented
+        onFilterByStatus={handleStatusFilter}
+        activeFilter={activeStatusFilter}
       />
       
       <MetricCategoryBar 
@@ -172,14 +253,77 @@ export const MetricConfiguration: React.FC = () => {
           </div>
           
           <TabsContent value="list" className="h-full m-0 p-0">
-            <MetricList metrics={filteredMetrics} />
+            <MetricList 
+              metrics={filteredMetrics} 
+              onViewDetails={(metric) => setDetailViewMetric(metric)}
+              onEditMetric={(metric) => setEditMetricDrawer(metric)}
+              onTestMetric={(metric) => setTestingMetric(metric)}
+              selectedIds={selectedMetricIds}
+              onSelectMetric={handleMetricSelection}
+              onSelectAll={handleSelectAllMetrics}
+            />
           </TabsContent>
           
           <TabsContent value="grid" className="h-full m-0 p-0">
-            <MetricGrid metrics={filteredMetrics} />
+            <MetricGrid 
+              metrics={filteredMetrics} 
+              onViewDetails={(metric) => setDetailViewMetric(metric)}
+              onEditMetric={(metric) => setEditMetricDrawer(metric)}
+              onTestMetric={(metric) => setTestingMetric(metric)}
+            />
           </TabsContent>
         </Tabs>
       </div>
+      
+      <CreateMetricWizard 
+        open={createMetricOpen}
+        onOpenChange={setCreateMetricOpen}
+        onMetricCreated={handleCreateMetric}
+      />
+      
+      <MetricDetailView
+        metric={detailViewMetric}
+        open={!!detailViewMetric}
+        onOpenChange={(open) => {
+          if (!open) setDetailViewMetric(null);
+        }}
+        onEditMetric={(metric) => {
+          setDetailViewMetric(null);
+          setEditMetricDrawer(metric);
+        }}
+      />
+      
+      <EditMetricDrawer
+        metric={editMetricDrawer}
+        open={!!editMetricDrawer}
+        onOpenChange={(open) => {
+          if (!open) setEditMetricDrawer(null);
+        }}
+        onMetricUpdated={handleEditMetric}
+      />
+      
+      <MetricTestingInterface
+        metric={testingMetric}
+        open={!!testingMetric}
+        onOpenChange={(open) => {
+          if (!open) setTestingMetric(null);
+        }}
+      />
+      
+      <ExportMetricModal
+        metrics={metrics}
+        selectedMetricIds={selectedMetricIds}
+        open={exportOpen}
+        onOpenChange={setExportOpen}
+      />
+      
+      <BatchActionsModal
+        metrics={metrics}
+        selectedMetricIds={selectedMetricIds}
+        open={batchActionsOpen}
+        onOpenChange={setBatchActionsOpen}
+        onBatchAction={handleBatchAction}
+      />
     </div>
   );
 };
