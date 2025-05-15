@@ -8,8 +8,11 @@ import { ValidationMetrics } from './ValidationMetrics';
 import { SourceReliabilityModal } from './SourceReliabilityModal';
 import { DataImpactModal } from './DataImpactModal';
 import { ExpertReviewModal } from './ExpertReviewModal';
+import { ValidationFilterDrawer } from './ValidationFilterDrawer';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/hooks/use-toast";
+import { Button } from "@/components/ui/button";
+import { Filter } from "lucide-react";
 
 export interface ValidationItem {
   id: string;
@@ -26,6 +29,20 @@ export interface ValidationItem {
   description: string;
 }
 
+interface FilterOptions {
+  severity: string[];
+  status: string[];
+  dataType: string;
+  location: string;
+  source: string;
+  dateRange: {
+    from?: Date;
+    to?: Date;
+  };
+  assignee: string;
+  changeMagnitude: [number, number];
+}
+
 export const ValidationWorkspace = () => {
   const [view, setView] = useState<'list' | 'board'>('list');
   const [selectedItem, setSelectedItem] = useState<ValidationItem | null>(null);
@@ -34,6 +51,16 @@ export const ValidationWorkspace = () => {
   const [showSourceReliability, setShowSourceReliability] = useState(false);
   const [showDataImpact, setShowDataImpact] = useState(false);
   const [showExpertReview, setShowExpertReview] = useState(false);
+  const [filters, setFilters] = useState<FilterOptions>({
+    severity: [],
+    status: [],
+    dataType: '',
+    location: '',
+    source: '',
+    dateRange: {},
+    assignee: '',
+    changeMagnitude: [0, 100]
+  });
   
   // Mock data - in a real app, this would come from an API
   const [validationItems, setValidationItems] = useState<ValidationItem[]>([
@@ -174,6 +201,14 @@ export const ValidationWorkspace = () => {
     });
   };
 
+  const handleApplyFilters = (newFilters: FilterOptions) => {
+    setFilters(newFilters);
+    toast({
+      title: "Filters Applied",
+      description: `Showing ${getFilteredItems(newFilters).length} of ${validationItems.length} items`
+    });
+  };
+
   const handleShowSourceReliability = () => {
     if (selectedItem) {
       setShowSourceReliability(true);
@@ -192,6 +227,74 @@ export const ValidationWorkspace = () => {
     }
   };
 
+  const getFilteredItems = (filterOptions: FilterOptions = filters) => {
+    return validationItems.filter(item => {
+      // Apply search query filter
+      if (searchQuery && !matchesSearch(item, searchQuery)) {
+        return false;
+      }
+
+      // Apply severity filters
+      if (filterOptions.severity.length > 0 && !filterOptions.severity.includes(item.severity)) {
+        return false;
+      }
+
+      // Apply status filters
+      if (filterOptions.status.length > 0 && !filterOptions.status.includes(item.status)) {
+        return false;
+      }
+
+      // Apply data type filter
+      if (filterOptions.dataType && item.dataType !== filterOptions.dataType) {
+        return false;
+      }
+
+      // Apply location filter
+      if (filterOptions.location && !item.location.toLowerCase().includes(filterOptions.location.toLowerCase())) {
+        return false;
+      }
+
+      // Apply source filter
+      if (filterOptions.source && item.source !== filterOptions.source) {
+        return false;
+      }
+      
+      // Apply assignee filter
+      if (filterOptions.assignee) {
+        if (filterOptions.assignee === 'unassigned' && item.assignedTo !== null) {
+          return false;
+        } else if (filterOptions.assignee !== 'unassigned' && item.assignedTo !== filterOptions.assignee) {
+          return false;
+        }
+      }
+
+      // Apply change magnitude filter
+      if (item.oldValue !== undefined && item.newValue !== undefined) {
+        const changePct = Math.abs((item.newValue - item.oldValue) / item.oldValue * 100);
+        if (changePct > filterOptions.changeMagnitude[1]) {
+          return false;
+        }
+      }
+
+      return true;
+    });
+  };
+
+  const matchesSearch = (item: ValidationItem, query: string) => {
+    query = query.toLowerCase();
+    return (
+      item.id.toLowerCase().includes(query) ||
+      item.dataType.toLowerCase().includes(query) ||
+      item.location.toLowerCase().includes(query) ||
+      item.source.toLowerCase().includes(query) ||
+      item.issueType.toLowerCase().includes(query) ||
+      (item.assignedTo && item.assignedTo.toLowerCase().includes(query))
+    );
+  };
+
+  // Get filtered items based on search query and filters
+  const filteredItems = getFilteredItems();
+
   return (
     <div className="h-full flex flex-col">
       <ValidationHeader 
@@ -201,35 +304,37 @@ export const ValidationWorkspace = () => {
         onBatchAction={handleBatchAction}
       />
       
+      <div className="px-4 py-2 border-b flex justify-between items-center">
+        <Tabs defaultValue="list" value={view} onValueChange={(v) => setView(v as 'list' | 'board')} className="h-full">
+          <TabsList>
+            <TabsTrigger value="list">List View</TabsTrigger>
+            <TabsTrigger value="board">Board View</TabsTrigger>
+          </TabsList>
+        </Tabs>
+
+        <ValidationFilterDrawer onApplyFilters={handleApplyFilters} />
+      </div>
+      
       <div className="flex-1 flex overflow-hidden">
         <div className={`flex-1 transition-all ${showReviewPanel ? 'w-1/2' : 'w-full'}`}>
-          <Tabs defaultValue="list" value={view} onValueChange={(v) => setView(v as 'list' | 'board')} className="h-full flex flex-col">
-            <div className="px-4 py-2 border-b">
-              <TabsList>
-                <TabsTrigger value="list">List View</TabsTrigger>
-                <TabsTrigger value="board">Board View</TabsTrigger>
-              </TabsList>
-            </div>
-            
-            <TabsContent value="list" className="flex-1 overflow-auto m-0 p-0">
-              <ValidationQueue 
-                items={validationItems} 
-                searchQuery={searchQuery}
-                onSelectItem={handleSelectItem}
-                onStatusChange={handleStatusChange}
-                onAssign={handleAssign}
-              />
-            </TabsContent>
-            
-            <TabsContent value="board" className="flex-1 overflow-auto m-0 p-0">
-              <ValidationBoard 
-                items={validationItems}
-                searchQuery={searchQuery}
-                onSelectItem={handleSelectItem}
-                onStatusChange={handleStatusChange}
-              />
-            </TabsContent>
-          </Tabs>
+          <TabsContent value="list" className="h-full flex-1 overflow-auto m-0 p-0">
+            <ValidationQueue 
+              items={filteredItems} 
+              searchQuery={searchQuery}
+              onSelectItem={handleSelectItem}
+              onStatusChange={handleStatusChange}
+              onAssign={handleAssign}
+            />
+          </TabsContent>
+          
+          <TabsContent value="board" className="h-full flex-1 overflow-auto m-0 p-0">
+            <ValidationBoard 
+              items={filteredItems}
+              searchQuery={searchQuery}
+              onSelectItem={handleSelectItem}
+              onStatusChange={handleStatusChange}
+            />
+          </TabsContent>
         </div>
         
         {showReviewPanel && selectedItem && (

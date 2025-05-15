@@ -9,6 +9,7 @@ import NotFound from "./pages/NotFound";
 import DataSourcesPage from "./pages/DataSourcesPage";
 import CollectionJobsPage from "./pages/CollectionJobsPage";
 import DataValidationPage from "./pages/DataValidationPage";
+import MetricConfigurationPage from "./pages/MetricConfigurationPage";
 
 const queryClient = new QueryClient();
 
@@ -23,7 +24,7 @@ const App = () => (
           <Route path="/data-sources" element={<DataSourcesPage />} />
           <Route path="/collection-jobs" element={<CollectionJobsPage />} />
           <Route path="/data-validation" element={<DataValidationPage />} />
-          <Route path="/metrics" element={<Index />} />
+          <Route path="/metrics" element={<MetricConfigurationPage />} />
           <Route path="/cities" element={<Index />} />
           <Route path="/data-explorer" element={<Index />} />
           <Route path="/settings" element={<Index />} />

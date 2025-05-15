@@ -9,9 +9,10 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { AlertCircle, Calendar as CalendarIcon } from "lucide-react";
+import { AlertCircle, Calendar as CalendarIcon, PaperclipIcon, UploadIcon, XIcon } from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "@/hooks/use-toast";
+import { Badge } from "@/components/ui/badge";
 
 interface ExpertReviewModalProps {
   itemId: string;
@@ -31,6 +32,9 @@ export const ExpertReviewModal: React.FC<ExpertReviewModalProps> = ({
   const [expertiseNeeded, setExpertiseNeeded] = useState('');
   const [description, setDescription] = useState('');
   const [date, setDate] = useState<Date | undefined>(new Date(Date.now() + 2 * 24 * 60 * 60 * 1000)); // Default to 2 days from now
+  const [files, setFiles] = useState<File[]>([]);
+  const [relatedItems, setRelatedItems] = useState<string[]>([]);
+  const [relatedItemInput, setRelatedItemInput] = useState('');
   
   const expertiseOptions = [
     { value: 'data-science', label: 'Data Science' },
@@ -66,6 +70,28 @@ export const ExpertReviewModal: React.FC<ExpertReviewModalProps> = ({
     });
     
     onClose();
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      const newFiles = Array.from(e.target.files);
+      setFiles(prevFiles => [...prevFiles, ...newFiles]);
+    }
+  };
+
+  const handleRemoveFile = (indexToRemove: number) => {
+    setFiles(prevFiles => prevFiles.filter((_, index) => index !== indexToRemove));
+  };
+
+  const addRelatedItem = () => {
+    if (relatedItemInput && !relatedItems.includes(relatedItemInput)) {
+      setRelatedItems(prev => [...prev, relatedItemInput]);
+      setRelatedItemInput('');
+    }
+  };
+
+  const removeRelatedItem = (item: string) => {
+    setRelatedItems(prev => prev.filter(i => i !== item));
   };
   
   return (
@@ -157,6 +183,80 @@ export const ExpertReviewModal: React.FC<ExpertReviewModalProps> = ({
               placeholder="Describe the issue in detail, including any specific questions or concerns..."
               className="mt-1 h-32"
             />
+          </div>
+
+          <div>
+            <Label>Related Items</Label>
+            <div className="flex mt-1 mb-2">
+              <Input 
+                value={relatedItemInput}
+                onChange={(e) => setRelatedItemInput(e.target.value)}
+                placeholder="Enter item ID (e.g., VAL-1002)"
+                className="flex-1"
+              />
+              <Button onClick={addRelatedItem} type="button" className="ml-2">Add</Button>
+            </div>
+            {relatedItems.length > 0 && (
+              <div className="flex flex-wrap gap-2 mt-2">
+                {relatedItems.map(item => (
+                  <Badge key={item} className="flex items-center gap-1 px-2 py-1">
+                    {item}
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      className="h-4 w-4 p-0 ml-1" 
+                      onClick={() => removeRelatedItem(item)}
+                    >
+                      <X className="h-3 w-3" />
+                    </Button>
+                  </Badge>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div>
+            <Label htmlFor="attachments">Attachments</Label>
+            <div className="mt-1 space-y-2">
+              <div className="flex items-center">
+                <Input
+                  id="attachments"
+                  type="file"
+                  onChange={handleFileChange}
+                  className="hidden"
+                />
+                <Label 
+                  htmlFor="attachments" 
+                  className="flex items-center justify-center w-full p-2 border border-dashed rounded-md cursor-pointer hover:bg-muted/50 transition-colors"
+                >
+                  <div className="flex flex-col items-center">
+                    <UploadIcon className="h-5 w-5 mb-1 text-muted-foreground" />
+                    <span className="text-sm text-muted-foreground">Click to upload relevant files</span>
+                  </div>
+                </Label>
+              </div>
+              
+              {files.length > 0 && (
+                <div className="space-y-2">
+                  {files.map((file, index) => (
+                    <div key={index} className="flex items-center justify-between p-2 border rounded-md">
+                      <div className="flex items-center">
+                        <PaperclipIcon className="h-4 w-4 mr-2 text-muted-foreground" />
+                        <span className="text-sm truncate max-w-xs">{file.name}</span>
+                      </div>
+                      <Button 
+                        variant="ghost" 
+                        size="sm"
+                        className="h-6 w-6 p-0"
+                        onClick={() => handleRemoveFile(index)}
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
           
           <div>
