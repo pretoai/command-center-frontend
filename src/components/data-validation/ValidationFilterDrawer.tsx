@@ -1,18 +1,23 @@
 
 import React, { useState } from 'react';
-import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetFooter } from "@/components/ui/sheet";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Slider } from "@/components/ui/slider";
-import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
-import { Separator } from "@/components/ui/separator";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Slider } from "@/components/ui/slider";
 import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { CalendarIcon } from "lucide-react";
 import { format } from "date-fns";
-import { Calendar as CalendarIcon, Filter } from "lucide-react";
+import { DateRange } from "react-day-picker";
+
+interface ValidationFilterDrawerProps {
+  onApplyFilters: (filters: FilterOptions) => void;
+  isOpen?: boolean;
+  onClose?: () => void;
+}
 
 interface FilterOptions {
   severity: string[];
@@ -20,20 +25,15 @@ interface FilterOptions {
   dataType: string;
   location: string;
   source: string;
-  dateRange: {
-    from?: Date;
-    to?: Date;
-  };
+  dateRange: DateRange | undefined;
   assignee: string;
   changeMagnitude: [number, number];
 }
 
-interface ValidationFilterDrawerProps {
-  onApplyFilters: (filters: FilterOptions) => void;
-}
-
-export const ValidationFilterDrawer: React.FC<ValidationFilterDrawerProps> = ({
-  onApplyFilters
+export const ValidationFilterDrawer: React.FC<ValidationFilterDrawerProps> = ({ 
+  onApplyFilters,
+  isOpen = false,
+  onClose = () => {}
 }) => {
   const [filters, setFilters] = useState<FilterOptions>({
     severity: [],
@@ -41,71 +41,26 @@ export const ValidationFilterDrawer: React.FC<ValidationFilterDrawerProps> = ({
     dataType: '',
     location: '',
     source: '',
-    dateRange: {},
+    dateRange: undefined,
     assignee: '',
     changeMagnitude: [0, 100]
   });
 
-  const severityOptions = [
-    { label: "Critical", value: "Critical" },
-    { label: "High", value: "High" },
-    { label: "Medium", value: "Medium" },
-    { label: "Low", value: "Low" }
-  ];
-
-  const statusOptions = [
-    { label: "New", value: "New" },
-    { label: "In Review", value: "In Review" },
-    { label: "Needs More Data", value: "Needs More Data" },
-    { label: "Validated", value: "Validated" },
-    { label: "Rejected", value: "Rejected" }
-  ];
-
-  const dataTypeOptions = [
-    { label: "Crime Rate", value: "Crime Rate" },
-    { label: "Emergency Response Time", value: "Emergency Response Time" },
-    { label: "Street Lighting", value: "Street Lighting" },
-    { label: "Traffic Safety", value: "Traffic Safety" },
-    { label: "Public Transit Safety", value: "Public Transit Safety" }
-  ];
-
-  const sourceOptions = [
-    { label: "Police Department API", value: "Police Department API" },
-    { label: "Emergency Services Database", value: "Emergency Services Database" },
-    { label: "Public Works Department", value: "Public Works Department" },
-    { label: "Transportation Department", value: "Transportation Department" },
-    { label: "Transit Authority", value: "Transit Authority" }
-  ];
-
-  const userOptions = [
-    { label: "John Smith", value: "John Smith" },
-    { label: "Jane Doe", value: "Jane Doe" },
-    { label: "Robert Johnson", value: "Robert Johnson" },
-    { label: "Unassigned", value: "unassigned" }
-  ];
-
-  const handleSeverityChange = (value: string, checked: boolean) => {
-    setFilters(prev => ({
-      ...prev,
+  const handleSeverityChange = (severity: string, checked: boolean) => {
+    setFilters(prevFilters => ({
+      ...prevFilters,
       severity: checked 
-        ? [...prev.severity, value] 
-        : prev.severity.filter(item => item !== value)
-    }));
-  };
-  
-  const handleStatusChange = (value: string, checked: boolean) => {
-    setFilters(prev => ({
-      ...prev,
-      status: checked 
-        ? [...prev.status, value] 
-        : prev.status.filter(item => item !== value)
+        ? [...prevFilters.severity, severity] 
+        : prevFilters.severity.filter(s => s !== severity)
     }));
   };
 
-  const handleChangeMagnitudeChange = (value: [number]) => {
-    setFilters(prev => ({
-      ...prev,
-      changeMagnitude: [0, value[0]]
+  const handleStatusChange = (status: string, checked: boolean) => {
+    setFilters(prevFilters => ({
+      ...prevFilters,
+      status: checked 
+        ? [...prevFilters.status, status] 
+        : prevFilters.status.filter(s => s !== status)
     }));
   };
 
@@ -116,7 +71,7 @@ export const ValidationFilterDrawer: React.FC<ValidationFilterDrawerProps> = ({
       dataType: '',
       location: '',
       source: '',
-      dateRange: {},
+      dateRange: undefined,
       assignee: '',
       changeMagnitude: [0, 100]
     });
@@ -124,204 +79,231 @@ export const ValidationFilterDrawer: React.FC<ValidationFilterDrawerProps> = ({
 
   const handleApply = () => {
     onApplyFilters(filters);
+    if (onClose) {
+      onClose();
+    }
   };
 
   return (
-    <Sheet>
-      <SheetTrigger asChild>
-        <Button variant="outline" size="sm">
-          <Filter className="h-4 w-4 mr-2" />
-          Advanced Filters
-        </Button>
-      </SheetTrigger>
-      <SheetContent className="w-[400px] sm:max-w-md overflow-y-auto">
+    <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <SheetContent className="w-[400px] sm:w-[540px] overflow-y-auto">
         <SheetHeader>
           <SheetTitle>Filter Validation Items</SheetTitle>
           <SheetDescription>
-            Apply filters to narrow down the validation queue
+            Apply filters to narrow down the validation items
           </SheetDescription>
         </SheetHeader>
         
-        <div className="py-6 space-y-6">
-          <div>
-            <h3 className="text-sm font-medium mb-3">Severity Level</h3>
-            <div className="space-y-2">
-              {severityOptions.map(option => (
-                <div key={option.value} className="flex items-center space-x-2">
-                  <Checkbox 
-                    id={`severity-${option.value}`} 
-                    checked={filters.severity.includes(option.value)}
-                    onCheckedChange={(checked) => 
-                      handleSeverityChange(option.value, checked === true)
-                    }
-                  />
-                  <Label htmlFor={`severity-${option.value}`}>{option.label}</Label>
-                </div>
-              ))}
+        <div className="py-6 space-y-8">
+          <div className="space-y-4">
+            <h3 className="text-lg font-medium">Severity</h3>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="flex items-center space-x-2">
+                <Checkbox 
+                  id="severity-critical" 
+                  checked={filters.severity.includes('Critical')}
+                  onCheckedChange={(checked) => handleSeverityChange('Critical', checked === true)}
+                />
+                <Label htmlFor="severity-critical">Critical</Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <Checkbox 
+                  id="severity-high" 
+                  checked={filters.severity.includes('High')}
+                  onCheckedChange={(checked) => handleSeverityChange('High', checked === true)}
+                />
+                <Label htmlFor="severity-high">High</Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <Checkbox 
+                  id="severity-medium" 
+                  checked={filters.severity.includes('Medium')}
+                  onCheckedChange={(checked) => handleSeverityChange('Medium', checked === true)}
+                />
+                <Label htmlFor="severity-medium">Medium</Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <Checkbox 
+                  id="severity-low" 
+                  checked={filters.severity.includes('Low')}
+                  onCheckedChange={(checked) => handleSeverityChange('Low', checked === true)}
+                />
+                <Label htmlFor="severity-low">Low</Label>
+              </div>
             </div>
           </div>
-
-          <Separator />
           
-          <div>
-            <h3 className="text-sm font-medium mb-3">Status</h3>
-            <div className="space-y-2">
-              {statusOptions.map(option => (
-                <div key={option.value} className="flex items-center space-x-2">
-                  <Checkbox 
-                    id={`status-${option.value}`} 
-                    checked={filters.status.includes(option.value)}
-                    onCheckedChange={(checked) => 
-                      handleStatusChange(option.value, checked === true)
-                    }
-                  />
-                  <Label htmlFor={`status-${option.value}`}>{option.label}</Label>
-                </div>
-              ))}
+          <div className="space-y-4">
+            <h3 className="text-lg font-medium">Status</h3>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="flex items-center space-x-2">
+                <Checkbox 
+                  id="status-new" 
+                  checked={filters.status.includes('New')}
+                  onCheckedChange={(checked) => handleStatusChange('New', checked === true)}
+                />
+                <Label htmlFor="status-new">New</Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <Checkbox 
+                  id="status-in-review" 
+                  checked={filters.status.includes('In Review')}
+                  onCheckedChange={(checked) => handleStatusChange('In Review', checked === true)}
+                />
+                <Label htmlFor="status-in-review">In Review</Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <Checkbox 
+                  id="status-needs-more-data" 
+                  checked={filters.status.includes('Needs More Data')}
+                  onCheckedChange={(checked) => handleStatusChange('Needs More Data', checked === true)}
+                />
+                <Label htmlFor="status-needs-more-data">Needs More Data</Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <Checkbox 
+                  id="status-validated" 
+                  checked={filters.status.includes('Validated')}
+                  onCheckedChange={(checked) => handleStatusChange('Validated', checked === true)}
+                />
+                <Label htmlFor="status-validated">Validated</Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <Checkbox 
+                  id="status-rejected" 
+                  checked={filters.status.includes('Rejected')}
+                  onCheckedChange={(checked) => handleStatusChange('Rejected', checked === true)}
+                />
+                <Label htmlFor="status-rejected">Rejected</Label>
+              </div>
             </div>
           </div>
-
-          <Separator />
           
-          <div>
-            <h3 className="text-sm font-medium mb-3">Data Type</h3>
+          <div className="space-y-4">
+            <h3 className="text-lg font-medium">Data Type</h3>
             <Select 
               value={filters.dataType} 
-              onValueChange={(value) => setFilters(prev => ({ ...prev, dataType: value }))}
-            >
+              onValueChange={(value) => setFilters(prev => ({ ...prev, dataType: value }))}>
               <SelectTrigger>
                 <SelectValue placeholder="Select data type" />
               </SelectTrigger>
               <SelectContent>
-                <SelectGroup>
-                  <SelectLabel>Data Types</SelectLabel>
-                  {dataTypeOptions.map(option => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
+                <SelectItem value="">All Data Types</SelectItem>
+                <SelectItem value="Crime Rate">Crime Rate</SelectItem>
+                <SelectItem value="Emergency Response Time">Emergency Response Time</SelectItem>
+                <SelectItem value="Street Lighting">Street Lighting</SelectItem>
+                <SelectItem value="Traffic Safety">Traffic Safety</SelectItem>
+                <SelectItem value="Public Transit Safety">Public Transit Safety</SelectItem>
               </SelectContent>
             </Select>
           </div>
           
-          <div>
-            <h3 className="text-sm font-medium mb-3">Source</h3>
-            <Select 
-              value={filters.source} 
-              onValueChange={(value) => setFilters(prev => ({ ...prev, source: value }))}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Select data source" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectLabel>Sources</SelectLabel>
-                  {sourceOptions.map(option => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </div>
-          
-          <div>
-            <h3 className="text-sm font-medium mb-3">Location</h3>
+          <div className="space-y-4">
+            <h3 className="text-lg font-medium">Location</h3>
             <Input 
-              placeholder="Enter city or location" 
+              placeholder="Enter location name" 
               value={filters.location}
               onChange={(e) => setFilters(prev => ({ ...prev, location: e.target.value }))}
             />
           </div>
-
-          <Separator />
           
-          <div>
-            <h3 className="text-sm font-medium mb-3">Detection Date Range</h3>
-            <div className="grid gap-2">
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className="justify-start text-left font-normal"
-                  >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {filters.dateRange.from ? (
-                      filters.dateRange.to ? (
-                        <>
-                          {format(filters.dateRange.from, "PPP")} - {format(filters.dateRange.to, "PPP")}
-                        </>
-                      ) : (
-                        format(filters.dateRange.from, "PPP")
-                      )
-                    ) : (
-                      <span>Pick a date range</span>
-                    )}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar
-                    initialFocus
-                    mode="range"
-                    defaultMonth={filters.dateRange.from}
-                    selected={filters.dateRange}
-                    onSelect={(range) => setFilters(prev => ({ ...prev, dateRange: range || {} }))}
-                    numberOfMonths={2}
-                  />
-                </PopoverContent>
-              </Popover>
-            </div>
-          </div>
-          
-          <div>
-            <h3 className="text-sm font-medium mb-3">Assigned To</h3>
+          <div className="space-y-4">
+            <h3 className="text-lg font-medium">Source</h3>
             <Select 
-              value={filters.assignee} 
-              onValueChange={(value) => setFilters(prev => ({ ...prev, assignee: value }))}
-            >
+              value={filters.source} 
+              onValueChange={(value) => setFilters(prev => ({ ...prev, source: value }))}>
               <SelectTrigger>
-                <SelectValue placeholder="Select assignee" />
+                <SelectValue placeholder="Select source" />
               </SelectTrigger>
               <SelectContent>
-                <SelectGroup>
-                  <SelectLabel>Users</SelectLabel>
-                  {userOptions.map(option => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
+                <SelectItem value="">All Sources</SelectItem>
+                <SelectItem value="Police Department API">Police Department API</SelectItem>
+                <SelectItem value="Emergency Services Database">Emergency Services Database</SelectItem>
+                <SelectItem value="Public Works Department">Public Works Department</SelectItem>
+                <SelectItem value="Transportation Department">Transportation Department</SelectItem>
+                <SelectItem value="Transit Authority">Transit Authority</SelectItem>
               </SelectContent>
             </Select>
           </div>
           
-          <div>
-            <h3 className="text-sm font-medium mb-3">
-              Change Magnitude (up to {filters.changeMagnitude[1]}%)
-            </h3>
-            <Slider
-              defaultValue={[100]}
-              max={100}
-              step={5}
-              value={[filters.changeMagnitude[1]]}
-              onValueChange={handleChangeMagnitudeChange}
-              className="py-4"
-            />
-            <div className="flex justify-between text-xs text-muted-foreground">
-              <span>0%</span>
-              <span>50%</span>
-              <span>100%+</span>
+          <div className="space-y-4">
+            <h3 className="text-lg font-medium">Date Range</h3>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  className="w-full justify-start text-left font-normal"
+                >
+                  <CalendarIcon className="mr-2 h-4 w-4" />
+                  {filters.dateRange?.from ? (
+                    filters.dateRange.to ? (
+                      <>
+                        {format(filters.dateRange.from, "LLL dd, y")} -{" "}
+                        {format(filters.dateRange.to, "LLL dd, y")}
+                      </>
+                    ) : (
+                      format(filters.dateRange.from, "LLL dd, y")
+                    )
+                  ) : (
+                    <span>Pick a date range</span>
+                  )}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="start">
+                <Calendar
+                  initialFocus
+                  mode="range"
+                  defaultMonth={filters.dateRange?.from}
+                  selected={filters.dateRange}
+                  onSelect={(range: DateRange | undefined) => 
+                    setFilters(prev => ({ ...prev, dateRange: range }))
+                  }
+                />
+              </PopoverContent>
+            </Popover>
+          </div>
+          
+          <div className="space-y-4">
+            <h3 className="text-lg font-medium">Assignee</h3>
+            <Select 
+              value={filters.assignee} 
+              onValueChange={(value) => setFilters(prev => ({ ...prev, assignee: value }))}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select assignee" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">All Assignees</SelectItem>
+                <SelectItem value="unassigned">Unassigned</SelectItem>
+                <SelectItem value="John Smith">John Smith</SelectItem>
+                <SelectItem value="Jane Doe">Jane Doe</SelectItem>
+                <SelectItem value="Robert Johnson">Robert Johnson</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div className="space-y-4">
+            <h3 className="text-lg font-medium">Change Magnitude</h3>
+            <div className="px-2">
+              <Slider
+                defaultValue={[0, 100]}
+                value={filters.changeMagnitude}
+                onValueChange={(value: [number, number]) => 
+                  setFilters(prev => ({ ...prev, changeMagnitude: value }))
+                }
+                max={200}
+                step={1}
+              />
+              <div className="flex justify-between mt-2 text-sm">
+                <span>{filters.changeMagnitude[0]}%</span>
+                <span>{filters.changeMagnitude[1]}%</span>
+              </div>
             </div>
           </div>
         </div>
         
-        <SheetFooter className="sm:justify-between gap-2 mt-2">
+        <SheetFooter>
           <Button variant="outline" onClick={handleReset}>Reset All</Button>
-          <SheetClose asChild>
-            <Button onClick={handleApply}>Apply Filters</Button>
-          </SheetClose>
+          <Button onClick={handleApply}>Apply Filters</Button>
         </SheetFooter>
       </SheetContent>
     </Sheet>

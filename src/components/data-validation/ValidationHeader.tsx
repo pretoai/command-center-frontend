@@ -12,23 +12,23 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ValidationFilterDrawer } from "./ValidationFilterDrawer";
 
 interface ValidationHeaderProps {
   pendingCount: number;
   criticalCount: number;
   onSearch: (query: string) => void;
   onBatchAction: (action: string, selectedIds: string[]) => void;
+  onShowFilters?: () => void;
 }
 
 export const ValidationHeader: React.FC<ValidationHeaderProps> = ({
   pendingCount,
   criticalCount,
   onSearch,
-  onBatchAction
+  onBatchAction,
+  onShowFilters
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [showFilters, setShowFilters] = useState(false);
   
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value);
@@ -66,7 +66,7 @@ export const ValidationHeader: React.FC<ValidationHeaderProps> = ({
         <Button 
           variant="outline" 
           size="sm"
-          onClick={() => setShowFilters(true)}
+          onClick={onShowFilters}
         >
           <FilterX className="h-4 w-4 mr-2" />
           Filters
@@ -115,11 +115,6 @@ export const ValidationHeader: React.FC<ValidationHeaderProps> = ({
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      
-      <ValidationFilterDrawer 
-        isOpen={showFilters} 
-        onClose={() => setShowFilters(false)} 
-      />
     </div>
   );
 };

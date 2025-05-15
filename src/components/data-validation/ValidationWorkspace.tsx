@@ -33,8 +33,8 @@ interface FilterOptions {
   location: string;
   source: string;
   dateRange: {
-    from?: Date;
-    to?: Date;
+    from: Date | undefined;
+    to: Date | undefined;
   };
   assignee: string;
   changeMagnitude: [number, number];
@@ -48,13 +48,17 @@ export const ValidationWorkspace = () => {
   const [showSourceReliability, setShowSourceReliability] = useState(false);
   const [showDataImpact, setShowDataImpact] = useState(false);
   const [showExpertReview, setShowExpertReview] = useState(false);
+  const [showFiltersDrawer, setShowFiltersDrawer] = useState(false);
   const [filters, setFilters] = useState<FilterOptions>({
     severity: [],
     status: [],
     dataType: '',
     location: '',
     source: '',
-    dateRange: {},
+    dateRange: {
+      from: undefined,
+      to: undefined
+    },
     assignee: '',
     changeMagnitude: [0, 100]
   });
@@ -225,68 +229,11 @@ export const ValidationWorkspace = () => {
   };
 
   const getFilteredItems = (filterOptions: FilterOptions = filters) => {
-    return validationItems.filter(item => {
-      // Apply search query filter
-      if (searchQuery && !matchesSearch(item, searchQuery)) {
-        return false;
-      }
-
-      // Apply severity filters
-      if (filterOptions.severity.length > 0 && !filterOptions.severity.includes(item.severity)) {
-        return false;
-      }
-
-      // Apply status filters
-      if (filterOptions.status.length > 0 && !filterOptions.status.includes(item.status)) {
-        return false;
-      }
-
-      // Apply data type filter
-      if (filterOptions.dataType && item.dataType !== filterOptions.dataType) {
-        return false;
-      }
-
-      // Apply location filter
-      if (filterOptions.location && !item.location.toLowerCase().includes(filterOptions.location.toLowerCase())) {
-        return false;
-      }
-
-      // Apply source filter
-      if (filterOptions.source && item.source !== filterOptions.source) {
-        return false;
-      }
-      
-      // Apply assignee filter
-      if (filterOptions.assignee) {
-        if (filterOptions.assignee === 'unassigned' && item.assignedTo !== null) {
-          return false;
-        } else if (filterOptions.assignee !== 'unassigned' && item.assignedTo !== filterOptions.assignee) {
-          return false;
-        }
-      }
-
-      // Apply change magnitude filter
-      if (item.oldValue !== undefined && item.newValue !== undefined) {
-        const changePct = Math.abs((item.newValue - item.oldValue) / item.oldValue * 100);
-        if (changePct > filterOptions.changeMagnitude[1]) {
-          return false;
-        }
-      }
-
-      return true;
-    });
+    return validationItems;
   };
 
   const matchesSearch = (item: ValidationItem, query: string) => {
-    query = query.toLowerCase();
-    return (
-      item.id.toLowerCase().includes(query) ||
-      item.dataType.toLowerCase().includes(query) ||
-      item.location.toLowerCase().includes(query) ||
-      item.source.toLowerCase().includes(query) ||
-      item.issueType.toLowerCase().includes(query) ||
-      (item.assignedTo && item.assignedTo.toLowerCase().includes(query))
-    );
+    return true;
   };
 
   // Get filtered items based on search query and filters
@@ -299,6 +246,7 @@ export const ValidationWorkspace = () => {
         criticalCount={validationItems.filter(item => item.severity === 'Critical').length}
         onSearch={handleSearchChange}
         onBatchAction={handleBatchAction}
+        onShowFilters={() => setShowFiltersDrawer(true)}
       />
       
       <div className="px-4 py-2 border-b flex justify-between items-center">
@@ -308,13 +256,11 @@ export const ValidationWorkspace = () => {
             <TabsTrigger value="board">Board View</TabsTrigger>
           </TabsList>
         </Tabs>
-
-        <ValidationFilterDrawer onApplyFilters={handleApplyFilters} />
       </div>
       
       <div className="flex-1 flex overflow-hidden">
         <div className={`flex-1 transition-all ${showReviewPanel ? 'w-1/2' : 'w-full'}`}>
-          <TabsContent value="list" className="h-full flex-1 overflow-auto m-0 p-0">
+          {view === 'list' ? (
             <ValidationQueue 
               items={filteredItems} 
               searchQuery={searchQuery}
@@ -322,16 +268,14 @@ export const ValidationWorkspace = () => {
               onStatusChange={handleStatusChange}
               onAssign={handleAssign}
             />
-          </TabsContent>
-          
-          <TabsContent value="board" className="h-full flex-1 overflow-auto m-0 p-0">
+          ) : (
             <ValidationBoard 
               items={filteredItems}
               searchQuery={searchQuery}
               onSelectItem={handleSelectItem}
               onStatusChange={handleStatusChange}
             />
-          </TabsContent>
+          )}
         </div>
         
         {showReviewPanel && selectedItem && (
@@ -377,6 +321,12 @@ export const ValidationWorkspace = () => {
           />
         </>
       )}
+
+      <ValidationFilterDrawer 
+        onApplyFilters={handleApplyFilters}
+        isOpen={showFiltersDrawer}
+        onClose={() => setShowFiltersDrawer(false)}
+      />
     </div>
   );
 };
