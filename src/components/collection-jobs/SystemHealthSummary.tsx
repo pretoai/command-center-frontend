@@ -31,6 +31,13 @@ export const SystemHealthSummary = () => {
     lastDayJobs: 48
   };
 
+  // Helper function to get progress bar color based on value
+  const getProgressColor = (value: number) => {
+    if (value > 80) return 'bg-destructive';
+    if (value > 60) return 'bg-yellow-500';
+    return 'bg-green-500';
+  };
+
   return (
     <Card>
       <CardHeader className="pb-2">
@@ -47,15 +54,12 @@ export const SystemHealthSummary = () => {
                     <span>{metric.name}</span>
                     <span className="text-muted-foreground">{metric.value}%</span>
                   </div>
-                  <Progress 
-                    value={metric.value} 
-                    className="h-2" 
-                    indicatorClassName={
-                      metric.value > 80 ? 'bg-destructive' : 
-                      metric.value > 60 ? 'bg-yellow-500' : 
-                      'bg-green-500'
-                    }
-                  />
+                  <div className="w-full bg-muted rounded-full h-2.5">
+                    <div 
+                      className={`h-2.5 rounded-full ${getProgressColor(metric.value)}`} 
+                      style={{ width: `${metric.value}%` }}
+                    ></div>
+                  </div>
                 </div>
               ))}
             </div>
