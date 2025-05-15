@@ -7,7 +7,7 @@ import {
   DropdownMenuItem, 
   DropdownMenuTrigger 
 } from "@/components/ui/dropdown-menu";
-import { CheckSquare, Pause, Play, Export, Trash2 } from "lucide-react";
+import { CheckSquare, Pause, Play, FileOutput, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 interface BulkActionsMenuProps {
@@ -42,7 +42,7 @@ export const BulkActionsMenu = ({ selectedCount, onClear }: BulkActionsMenuProps
           Activate Cities
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => handleBulkAction('Export')}>
-          <Export className="h-4 w-4 mr-2" />
+          <FileOutput className="h-4 w-4 mr-2" />
           Export Configurations
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => handleBulkAction('Delete')} className="text-red-600">

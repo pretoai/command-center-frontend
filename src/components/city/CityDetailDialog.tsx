@@ -20,7 +20,7 @@ import {
   Edit, 
   Pause, 
   Play, 
-  Export
+  FileOutput
 } from "lucide-react";
 import { City } from "@/types/city";
 import { toast } from "sonner";
@@ -77,7 +77,7 @@ export const CityDetailDialog = ({ city, open, onOpenChange }: CityDetailDialogP
             Collect Data Now
           </Button>
           <Button variant="outline" size="sm" onClick={() => toast.success("City exported", { description: `${city.name} configuration has been exported.` })}>
-            <Export className="h-4 w-4 mr-2" />
+            <FileOutput className="h-4 w-4 mr-2" />
             Export
           </Button>
           <Button variant="outline" size="sm" onClick={handleToggleStatus}>

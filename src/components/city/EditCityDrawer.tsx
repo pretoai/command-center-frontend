@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import {
   Sheet,
@@ -32,8 +31,8 @@ export const EditCityDrawer = ({ city, open, onOpenChange }: EditCityDrawerProps
   const [name, setName] = useState(city.name);
   const [country, setCountry] = useState(city.country);
   const [region, setRegion] = useState(city.region);
-  const [status, setStatus] = useState(city.status);
-  const [priority, setPriority] = useState(city.priority);
+  const [status, setStatus] = useState<"active" | "inSetup" | "paused">(city.status);
+  const [priority, setPriority] = useState<"high" | "medium" | "low">(city.priority);
   const [description, setDescription] = useState(city.description || "");
   
   const handleSave = () => {
@@ -94,7 +93,10 @@ export const EditCityDrawer = ({ city, open, onOpenChange }: EditCityDrawerProps
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <label htmlFor="status" className="text-sm font-medium">Status</label>
-                <Select value={status} onValueChange={setStatus}>
+                <Select 
+                  value={status} 
+                  onValueChange={(value: "active" | "inSetup" | "paused") => setStatus(value)}
+                >
                   <SelectTrigger id="status">
                     <SelectValue placeholder="Select status" />
                   </SelectTrigger>
@@ -107,7 +109,10 @@ export const EditCityDrawer = ({ city, open, onOpenChange }: EditCityDrawerProps
               </div>
               <div className="space-y-2">
                 <label htmlFor="priority" className="text-sm font-medium">Priority</label>
-                <Select value={priority} onValueChange={setPriority}>
+                <Select 
+                  value={priority} 
+                  onValueChange={(value: "high" | "medium" | "low") => setPriority(value)}
+                >
                   <SelectTrigger id="priority">
                     <SelectValue placeholder="Select priority" />
                   </SelectTrigger>
