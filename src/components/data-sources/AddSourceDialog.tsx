@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { DataSource } from '@/pages/DataSourcesPage';
 import { Button } from "@/components/ui/button";
@@ -8,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Badge } from "@/components/ui/badge"; // Added Badge import
 
 interface AddSourceDialogProps {
   open: boolean;

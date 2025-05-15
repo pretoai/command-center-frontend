@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import DataSourcesPage from "./pages/DataSourcesPage";
+import CollectionJobsPage from "./pages/CollectionJobsPage";
 
 const queryClient = new QueryClient();
 
@@ -19,7 +20,7 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/data-sources" element={<DataSourcesPage />} />
-          <Route path="/collection-jobs" element={<Index />} />
+          <Route path="/collection-jobs" element={<CollectionJobsPage />} />
           <Route path="/data-validation" element={<Index />} />
           <Route path="/metrics" element={<Index />} />
           <Route path="/cities" element={<Index />} />
