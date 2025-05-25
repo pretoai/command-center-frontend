@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { ValidationHeader } from './ValidationHeader';
 import { ValidationQueue } from './ValidationQueue';
@@ -261,7 +260,6 @@ export const ValidationWorkspace = () => {
         onSearch={handleSearchChange}
         onBatchAction={() => setShowBatchValidation(true)}
         onShowFilters={() => setShowFiltersDrawer(true)}
-        selectedCount={selectedItems.length}
       />
       
       <div className="px-4 py-2 border-b flex justify-between items-center">
@@ -305,7 +303,6 @@ export const ValidationWorkspace = () => {
               onShowSourceReliability={handleShowSourceReliability}
               onShowDataImpact={handleShowDataImpact}
               onShowExpertReview={handleShowExpertReview}
-              onShowAnomalyDetection={handleShowAnomalyDetection}
             />
           </div>
         )}
@@ -341,8 +338,6 @@ export const ValidationWorkspace = () => {
           <AnomalyDetectionModal
             isOpen={showAnomalyDetection}
             onClose={() => setShowAnomalyDetection(false)}
-            dataType={selectedItem.dataType}
-            location={selectedItem.location}
           />
         </>
       )}

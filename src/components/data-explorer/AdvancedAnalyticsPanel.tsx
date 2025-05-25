@@ -1,366 +1,282 @@
 
 import React, { useState } from 'react';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
 import { 
+  BarChart, 
   LineChart, 
-  Line, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
-  ResponsiveContainer,
-  ScatterChart,
-  Scatter,
-  BarChart,
-  Bar,
-  PieChart,
-  Pie,
-  Cell
-} from 'recharts';
-import { 
-  Calculator, 
   TrendingUp, 
-  BarChart3, 
-  PieChart as PieChartIcon,
-  Scatter as ScatterIcon,
-  Activity,
+  Calculator, 
   Target,
-  Zap
+  Zap,
+  Brain,
+  Activity
 } from "lucide-react";
-import { toast } from "sonner";
+import { LineChart as RechartsLineChart, BarChart as RechartsBarChart, Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, ScatterChart, Scatter } from 'recharts';
 
 interface AdvancedAnalyticsPanelProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
   data: any[];
+  onAnalysisComplete?: (results: any) => void;
 }
 
-export const AdvancedAnalyticsPanel: React.FC<AdvancedAnalyticsPanelProps> = ({
-  open,
-  onOpenChange,
-  data
-}) => {
-  const [analysisType, setAnalysisType] = useState('statistical');
-  const [selectedMetric, setSelectedMetric] = useState('');
+export const AdvancedAnalyticsPanel = ({ data, onAnalysisComplete }: AdvancedAnalyticsPanelProps) => {
+  const [selectedAnalysis, setSelectedAnalysis] = useState('correlation');
+  const [parameters, setParameters] = useState({
+    confidenceLevel: 95,
+    sampleSize: 1000,
+    iterations: 10000,
+    significance: 0.05
+  });
+  const [isRunning, setIsRunning] = useState(false);
   const [results, setResults] = useState<any>(null);
-  const [loading, setLoading] = useState(false);
+
+  const analysisTypes = [
+    { id: 'correlation', name: 'Correlation Analysis', icon: TrendingUp },
+    { id: 'regression', name: 'Regression Analysis', icon: Calculator },
+    { id: 'clustering', name: 'Cluster Analysis', icon: Target },
+    { id: 'timeseries', name: 'Time Series Analysis', icon: Activity },
+    { id: 'anomaly', name: 'Anomaly Detection', icon: Zap },
+    { id: 'ml', name: 'Machine Learning', icon: Brain }
+  ];
 
   const runAnalysis = async () => {
-    setLoading(true);
+    setIsRunning(true);
     
-    // Simulate analysis processing
+    // Simulate analysis
     setTimeout(() => {
       const mockResults = {
-        mean: 75.4,
-        median: 73.2,
-        standardDeviation: 12.8,
-        variance: 163.84,
-        correlation: 0.72,
-        trend: 'upward',
-        forecast: [
-          { period: 'Next Week', value: 76.2 },
-          { period: 'Next Month', value: 78.1 },
-          { period: 'Next Quarter', value: 81.5 }
-        ]
+        correlation: {
+          matrix: [
+            ['Metric A', 'Metric B', 0.75],
+            ['Metric A', 'Metric C', -0.42],
+            ['Metric B', 'Metric C', 0.18]
+          ],
+          significance: 0.001,
+          confidence: parameters.confidenceLevel
+        }
       };
       
       setResults(mockResults);
-      setLoading(false);
-      toast.success("Analysis completed successfully");
+      setIsRunning(false);
+      onAnalysisComplete?.(mockResults);
     }, 2000);
   };
 
-  const sampleData = [
-    { name: 'Jan', value: 65 },
-    { name: 'Feb', value: 68 },
-    { name: 'Mar', value: 72 },
-    { name: 'Apr', value: 75 },
-    { name: 'May', value: 73 },
-    { name: 'Jun', value: 78 }
-  ];
-
-  const pieData = [
-    { name: 'Safe', value: 65, fill: '#10b981' },
-    { name: 'Moderate', value: 25, fill: '#f59e0b' },
-    { name: 'Unsafe', value: 10, fill: '#ef4444' }
-  ];
-
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-6xl h-[80vh]">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Calculator className="h-5 w-5" />
-            Advanced Analytics Panel
-          </DialogTitle>
-          <DialogDescription>
-            Perform advanced statistical analysis and predictive modeling on your data
-          </DialogDescription>
-        </DialogHeader>
-        
-        <Tabs defaultValue="statistical" className="flex-1">
-          <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger value="statistical">Statistical Analysis</TabsTrigger>
-            <TabsTrigger value="correlation">Correlation Analysis</TabsTrigger>
-            <TabsTrigger value="forecasting">Forecasting</TabsTrigger>
-            <TabsTrigger value="clustering">Clustering</TabsTrigger>
-          </TabsList>
+    <Card className="p-6">
+      <div className="space-y-6">
+        <div>
+          <h3 className="text-lg font-semibold mb-4">Advanced Analytics</h3>
           
-          <ScrollArea className="h-[calc(80vh-120px)] mt-4">
-            <TabsContent value="statistical" className="space-y-4">
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                <Card className="lg:col-span-1">
-                  <CardHeader>
-                    <CardTitle className="text-lg">Configuration</CardTitle>
-                    <CardDescription>Set up your analysis parameters</CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div>
-                      <Label htmlFor="metric">Select Metric</Label>
-                      <Select value={selectedMetric} onValueChange={setSelectedMetric}>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Choose metric" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="safety_score">Safety Score</SelectItem>
-                          <SelectItem value="crime_rate">Crime Rate</SelectItem>
-                          <SelectItem value="harassment_level">Harassment Level</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    
-                    <div>
-                      <Label htmlFor="analysis-type">Analysis Type</Label>
-                      <Select value={analysisType} onValueChange={setAnalysisType}>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="descriptive">Descriptive Statistics</SelectItem>
-                          <SelectItem value="distribution">Distribution Analysis</SelectItem>
-                          <SelectItem value="outlier">Outlier Detection</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    
-                    <Button 
-                      onClick={runAnalysis} 
-                      disabled={loading || !selectedMetric}
-                      className="w-full"
-                    >
-                      {loading ? 'Analyzing...' : 'Run Analysis'}
-                    </Button>
-                  </CardContent>
-                </Card>
+          <Tabs value={selectedAnalysis} onValueChange={setSelectedAnalysis}>
+            <TabsList className="grid grid-cols-3 lg:grid-cols-6">
+              {analysisTypes.map((type) => (
+                <TabsTrigger key={type.id} value={type.id} className="flex items-center gap-1">
+                  <type.icon className="h-4 w-4" />
+                  <span className="hidden sm:inline">{type.name.split(' ')[0]}</span>
+                </TabsTrigger>
+              ))}
+            </TabsList>
+
+            <TabsContent value="correlation" className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Confidence Level (%)</Label>
+                  <Slider
+                    value={[parameters.confidenceLevel]}
+                    onValueChange={([value]) => setParameters({...parameters, confidenceLevel: value})}
+                    min={90}
+                    max={99}
+                    step={1}
+                  />
+                  <span className="text-sm text-muted-foreground">{parameters.confidenceLevel}%</span>
+                </div>
                 
-                <Card className="lg:col-span-2">
-                  <CardHeader>
-                    <CardTitle className="text-lg">Results</CardTitle>
-                    <CardDescription>Statistical analysis results</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    {results ? (
-                      <div className="space-y-4">
-                        <div className="grid grid-cols-2 gap-4">
-                          <div className="text-center p-4 bg-muted rounded-lg">
-                            <div className="text-2xl font-bold text-primary">{results.mean}</div>
-                            <div className="text-sm text-muted-foreground">Mean</div>
-                          </div>
-                          <div className="text-center p-4 bg-muted rounded-lg">
-                            <div className="text-2xl font-bold text-primary">{results.median}</div>
-                            <div className="text-sm text-muted-foreground">Median</div>
-                          </div>
-                          <div className="text-center p-4 bg-muted rounded-lg">
-                            <div className="text-2xl font-bold text-primary">{results.standardDeviation}</div>
-                            <div className="text-sm text-muted-foreground">Std Deviation</div>
-                          </div>
-                          <div className="text-center p-4 bg-muted rounded-lg">
-                            <div className="text-2xl font-bold text-primary">{results.variance}</div>
-                            <div className="text-sm text-muted-foreground">Variance</div>
-                          </div>
-                        </div>
-                        
-                        <ResponsiveContainer width="100%" height={200}>
-                          <LineChart data={sampleData}>
-                            <CartesianGrid strokeDasharray="3 3" />
-                            <XAxis dataKey="name" />
-                            <YAxis />
-                            <Tooltip />
-                            <Line type="monotone" dataKey="value" stroke="#2563eb" strokeWidth={2} />
-                          </LineChart>
-                        </ResponsiveContainer>
-                      </div>
-                    ) : (
-                      <div className="text-center py-8 text-muted-foreground">
-                        Configure and run analysis to see results
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
+                <div className="space-y-2">
+                  <Label>Sample Size</Label>
+                  <Input
+                    type="number"
+                    value={parameters.sampleSize}
+                    onChange={(e) => setParameters({...parameters, sampleSize: parseInt(e.target.value)})}
+                  />
+                </div>
+              </div>
+              
+              <div className="space-y-2">
+                <Label>Include Partial Correlations</Label>
+                <Switch />
               </div>
             </TabsContent>
-            
-            <TabsContent value="correlation" className="space-y-4">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Activity className="h-5 w-5" />
-                    Correlation Matrix
-                  </CardTitle>
-                  <CardDescription>
-                    Analyze relationships between different safety metrics
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-2 gap-4">
-                    <ResponsiveContainer width="100%" height={300}>
-                      <ScatterChart data={sampleData}>
-                        <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis dataKey="name" />
-                        <YAxis />
-                        <Tooltip />
-                        <Scatter dataKey="value" fill="#2563eb" />
-                      </ScatterChart>
-                    </ResponsiveContainer>
-                    
-                    <div className="space-y-4">
-                      <h4 className="font-semibold">Correlation Coefficients</h4>
-                      <div className="space-y-2">
-                        <div className="flex justify-between">
-                          <span>Safety Score vs Crime Rate</span>
-                          <Badge variant="destructive">-0.87</Badge>
-                        </div>
-                        <div className="flex justify-between">
-                          <span>Harassment vs Transportation</span>
-                          <Badge variant="secondary">0.45</Badge>
-                        </div>
-                        <div className="flex justify-between">
-                          <span>Digital vs Physical Safety</span>
-                          <Badge variant="default">0.72</Badge>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+
+            <TabsContent value="regression" className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Regression Type</Label>
+                  <Select>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="linear">Linear Regression</SelectItem>
+                      <SelectItem value="polynomial">Polynomial Regression</SelectItem>
+                      <SelectItem value="logistic">Logistic Regression</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div className="space-y-2">
+                  <Label>Cross-Validation Folds</Label>
+                  <Input type="number" defaultValue="5" />
+                </div>
+              </div>
             </TabsContent>
-            
-            <TabsContent value="forecasting" className="space-y-4">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <TrendingUp className="h-5 w-5" />
-                    Predictive Forecasting
-                  </CardTitle>
-                  <CardDescription>
-                    Generate forecasts based on historical trends
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                    <ResponsiveContainer width="100%" height={300}>
-                      <LineChart data={sampleData}>
-                        <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis dataKey="name" />
-                        <YAxis />
-                        <Tooltip />
-                        <Line type="monotone" dataKey="value" stroke="#2563eb" strokeWidth={2} />
-                      </LineChart>
-                    </ResponsiveContainer>
-                    
-                    <div className="space-y-4">
-                      <h4 className="font-semibold">Forecast Results</h4>
-                      {results?.forecast?.map((item: any, index: number) => (
-                        <div key={index} className="flex justify-between items-center p-3 bg-muted rounded-lg">
-                          <span>{item.period}</span>
-                          <Badge variant="outline">{item.value}</Badge>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </TabsContent>
-            
+
             <TabsContent value="clustering" className="space-y-4">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Target className="h-5 w-5" />
-                    Cluster Analysis
-                  </CardTitle>
-                  <CardDescription>
-                    Identify patterns and group similar data points
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                    <ResponsiveContainer width="100%" height={300}>
-                      <PieChart>
-                        <Pie
-                          data={pieData}
-                          cx="50%"
-                          cy="50%"
-                          outerRadius={80}
-                          dataKey="value"
-                          label
-                        >
-                          {pieData.map((entry, index) => (
-                            <Cell key={`cell-${index}`} fill={entry.fill} />
-                          ))}
-                        </Pie>
-                        <Tooltip />
-                      </PieChart>
-                    </ResponsiveContainer>
-                    
-                    <div className="space-y-4">
-                      <h4 className="font-semibold">Cluster Distribution</h4>
-                      <div className="space-y-2">
-                        {pieData.map((cluster, index) => (
-                          <div key={index} className="flex items-center justify-between p-3 bg-muted rounded-lg">
-                            <div className="flex items-center gap-2">
-                              <div 
-                                className="w-4 h-4 rounded-full" 
-                                style={{ backgroundColor: cluster.fill }}
-                              />
-                              <span>{cluster.name}</span>
-                            </div>
-                            <Badge variant="outline">{cluster.value}%</Badge>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Algorithm</Label>
+                  <Select>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select algorithm" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="kmeans">K-Means</SelectItem>
+                      <SelectItem value="hierarchical">Hierarchical</SelectItem>
+                      <SelectItem value="dbscan">DBSCAN</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div className="space-y-2">
+                  <Label>Number of Clusters</Label>
+                  <Input type="number" defaultValue="3" />
+                </div>
+              </div>
             </TabsContent>
-          </ScrollArea>
-        </Tabs>
-        
-        <div className="flex justify-end gap-2 pt-4 border-t">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Close
-          </Button>
-          <Button onClick={() => toast.success("Analysis exported successfully")}>
-            Export Results
-          </Button>
+
+            <TabsContent value="timeseries" className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Forecast Period</Label>
+                  <Select>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select period" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="7d">7 Days</SelectItem>
+                      <SelectItem value="30d">30 Days</SelectItem>
+                      <SelectItem value="90d">90 Days</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div className="space-y-2">
+                  <Label>Seasonality</Label>
+                  <Switch />
+                </div>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="anomaly" className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Sensitivity</Label>
+                  <Slider defaultValue={[50]} min={1} max={100} step={1} />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label>Method</Label>
+                  <Select>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select method" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="isolation">Isolation Forest</SelectItem>
+                      <SelectItem value="statistical">Statistical</SelectItem>
+                      <SelectItem value="zscore">Z-Score</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="ml" className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Model Type</Label>
+                  <Select>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select model" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="randomforest">Random Forest</SelectItem>
+                      <SelectItem value="svm">Support Vector Machine</SelectItem>
+                      <SelectItem value="neural">Neural Network</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div className="space-y-2">
+                  <Label>Training Split (%)</Label>
+                  <Slider defaultValue={[80]} min={50} max={90} step={5} />
+                </div>
+              </div>
+            </TabsContent>
+          </Tabs>
+
+          <div className="flex justify-between items-center mt-6">
+            <div className="text-sm text-muted-foreground">
+              {data.length} data points available for analysis
+            </div>
+            <Button onClick={runAnalysis} disabled={isRunning}>
+              {isRunning ? 'Running Analysis...' : 'Run Analysis'}
+            </Button>
+          </div>
+
+          {results && (
+            <div className="mt-6 p-4 border rounded-lg">
+              <h4 className="font-medium mb-3">Analysis Results</h4>
+              <div className="space-y-2">
+                <div className="text-sm">
+                  <strong>Confidence Level:</strong> {results.correlation?.confidence}%
+                </div>
+                <div className="text-sm">
+                  <strong>Statistical Significance:</strong> p &lt; {results.correlation?.significance}
+                </div>
+                <div className="mt-4">
+                  <h5 className="font-medium mb-2">Correlation Matrix</h5>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="border-b">
+                          <th className="text-left p-2">Metric 1</th>
+                          <th className="text-left p-2">Metric 2</th>
+                          <th className="text-left p-2">Correlation</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {results.correlation?.matrix.map((row: any[], index: number) => (
+                          <tr key={index} className="border-b">
+                            <td className="p-2">{row[0]}</td>
+                            <td className="p-2">{row[1]}</td>
+                            <td className="p-2 font-mono">{row[2]}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </Card>
   );
 };

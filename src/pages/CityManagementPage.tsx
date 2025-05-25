@@ -107,7 +107,7 @@ const CityManagementPage = () => {
             </Button>
             {selectedCityIds.length > 0 && (
               <BulkActionsMenu 
-                selectedCities={selectedCityIds}
+                selectedCityIds={selectedCityIds}
                 onAction={(action) => {
                   console.log('Bulk action:', action);
                   setSelectedCityIds([]);
@@ -154,7 +154,8 @@ const CityManagementPage = () => {
           ) : (
             <CityMap
               cities={cities || []}
-              onCityClick={(city) => setDetailCity(city.id)}
+              loading={loading}
+              searchQuery={searchQuery}
             />
           )}
         </div>
@@ -163,19 +164,11 @@ const CityManagementPage = () => {
         <CityFilterDrawer
           open={isFilterOpen}
           onOpenChange={setIsFilterOpen}
-          onApplyFilters={(filters) => {
-            console.log('Applied filters:', filters);
-            setIsFilterOpen(false);
-          }}
         />
 
         <AddCityDialog
           open={isAddDialogOpen}
           onOpenChange={setIsAddDialogOpen}
-          onCityAdded={(city) => {
-            console.log('City added:', city);
-            setIsAddDialogOpen(false);
-          }}
         />
 
         {editingCityData && (
