@@ -36,15 +36,19 @@ export const DataChart: React.FC<DataChartProps> = ({ data, loading }) => {
 
   // Process data for charting
   const chartData = data.reduce((acc, point) => {
-    const key = point[xAxis as keyof DataPoint];
+    const keyField = xAxis as keyof DataPoint;
+    const groupField = groupBy as keyof DataPoint;
+    const key = String(point[keyField]);
+    const groupValue = String(point[groupField]);
+    
     const existingEntry = acc.find(entry => entry.name === key);
     
     if (existingEntry) {
-      existingEntry[point[groupBy as keyof DataPoint]] = point.value;
+      existingEntry[groupValue] = point.value;
     } else {
       acc.push({
         name: key,
-        [point[groupBy as keyof DataPoint]]: point.value
+        [groupValue]: point.value
       });
     }
     

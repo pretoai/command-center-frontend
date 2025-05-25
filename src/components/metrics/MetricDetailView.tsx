@@ -1,31 +1,22 @@
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Separator } from "@/components/ui/separator";
+import { Card, CardContent } from "@/components/ui/card";
 import { 
-  Tabs, 
-  TabsContent, 
-  TabsList, 
-  TabsTrigger 
-} from "@/components/ui/tabs";
-import { 
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Metric } from './MetricConfiguration';
-import { 
-  FileText, 
-  Database, 
-  Calculator, 
-  BarChart, 
-  LineChart, 
-  History,
-  X,
-  Edit
+  Edit, 
+  Trash2, 
+  Copy, 
+  Download, 
+  Eye, 
+  Settings,
+  TrendingUp,
+  Clock,
+  Database,
+  Shield
 } from "lucide-react";
+import { Metric } from '@/types/metric';
 
 interface MetricDetailViewProps {
   metric: Metric | null;

@@ -22,10 +22,16 @@ import { DataPoint } from './DataExplorerLogic';
 interface DataTableProps {
   data: DataPoint[];
   loading: boolean;
+  selectedRows?: string[];
+  onRowSelectionChange?: (selectedIds: string[]) => void;
 }
 
-export const DataTable: React.FC<DataTableProps> = ({ data, loading }) => {
-  const [selectedRows, setSelectedRows] = useState<string[]>([]);
+export const DataTable: React.FC<DataTableProps> = ({ 
+  data, 
+  loading, 
+  selectedRows = [], 
+  onRowSelectionChange 
+}) => {
   const [sortColumn, setSortColumn] = useState<string>('');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
 
@@ -39,19 +45,23 @@ export const DataTable: React.FC<DataTableProps> = ({ data, loading }) => {
   };
 
   const handleRowSelect = (id: string) => {
-    setSelectedRows(prev => 
-      prev.includes(id) 
-        ? prev.filter(rowId => rowId !== id)
-        : [...prev, id]
-    );
+    if (!onRowSelectionChange) return;
+    
+    const newSelection = selectedRows.includes(id) 
+      ? selectedRows.filter(rowId => rowId !== id)
+      : [...selectedRows, id];
+    
+    onRowSelectionChange(newSelection);
   };
 
   const handleSelectAll = () => {
-    setSelectedRows(
-      selectedRows.length === data.length 
-        ? [] 
-        : data.map(d => d.id)
-    );
+    if (!onRowSelectionChange) return;
+    
+    const newSelection = selectedRows.length === data.length 
+      ? [] 
+      : data.map(d => d.id);
+    
+    onRowSelectionChange(newSelection);
   };
 
   if (loading) {
@@ -91,12 +101,14 @@ export const DataTable: React.FC<DataTableProps> = ({ data, loading }) => {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-10">
-                <Checkbox 
-                  checked={selectedRows.length === data.length && data.length > 0}
-                  onCheckedChange={handleSelectAll}
-                />
-              </TableHead>
+              {onRowSelectionChange && (
+                <TableHead className="w-10">
+                  <Checkbox 
+                    checked={selectedRows.length === data.length && data.length > 0}
+                    onCheckedChange={handleSelectAll}
+                  />
+                </TableHead>
+              )}
               <TableHead>
                 <Button 
                   variant="ghost" 
@@ -149,19 +161,21 @@ export const DataTable: React.FC<DataTableProps> = ({ data, loading }) => {
           <TableBody>
             {data.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={8} className="text-center h-24 text-muted-foreground">
+                <TableCell colSpan={onRowSelectionChange ? 8 : 7} className="text-center h-24 text-muted-foreground">
                   No data found. Try adjusting your query parameters.
                 </TableCell>
               </TableRow>
             ) : (
               data.map((row) => (
                 <TableRow key={row.id}>
-                  <TableCell>
-                    <Checkbox 
-                      checked={selectedRows.includes(row.id)}
-                      onCheckedChange={() => handleRowSelect(row.id)}
-                    />
-                  </TableCell>
+                  {onRowSelectionChange && (
+                    <TableCell>
+                      <Checkbox 
+                        checked={selectedRows.includes(row.id)}
+                        onCheckedChange={() => handleRowSelect(row.id)}
+                      />
+                    </TableCell>
+                  )}
                   <TableCell className="font-medium">{row.metric}</TableCell>
                   <TableCell>{row.city}</TableCell>
                   <TableCell>{typeof row.value === 'number' ? row.value.toFixed(1) : row.value}</TableCell>

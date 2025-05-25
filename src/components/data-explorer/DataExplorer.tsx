@@ -13,7 +13,9 @@ import {
   BarChart3, 
   Map,
   Filter,
-  Play
+  Play,
+  Calculator,
+  Edit
 } from "lucide-react";
 import { DataExplorerHeader } from './DataExplorerHeader';
 import { QueryBuilder } from './QueryBuilder';
@@ -22,6 +24,8 @@ import { DataTable } from './DataTable';
 import { DataChart } from './DataChart';
 import { DataMap } from './DataMap';
 import { SavedViewsPanel } from './SavedViewsPanel';
+import { AdvancedAnalysisModal } from './AdvancedAnalysisModal';
+import { BulkDataEditModal } from './BulkDataEditModal';
 import { useDataExplorer } from './DataExplorerLogic';
 
 export const DataExplorer: React.FC = () => {
@@ -40,6 +44,12 @@ export const DataExplorer: React.FC = () => {
     exportData,
     saveView
   } = useDataExplorer();
+
+  const [selectedRows, setSelectedRows] = useState<string[]>([]);
+  const [showAnalysisModal, setShowAnalysisModal] = useState(false);
+  const [showBulkEditModal, setShowBulkEditModal] = useState(false);
+
+  const selectedData = data.filter(d => selectedRows.includes(d.id));
 
   return (
     <div className="h-full flex flex-col">
@@ -86,6 +96,28 @@ export const DataExplorer: React.FC = () => {
               </TabsList>
               
               <div className="flex items-center space-x-2">
+                {selectedRows.length > 0 && (
+                  <>
+                    <Badge variant="secondary">{selectedRows.length} selected</Badge>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => setShowBulkEditModal(true)}
+                    >
+                      <Edit className="h-4 w-4 mr-2" />
+                      Bulk Edit
+                    </Button>
+                  </>
+                )}
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => setShowAnalysisModal(true)}
+                  disabled={data.length === 0}
+                >
+                  <Calculator className="h-4 w-4 mr-2" />
+                  Advanced Analysis
+                </Button>
                 <Button 
                   variant="outline" 
                   size="sm"
@@ -105,7 +137,12 @@ export const DataExplorer: React.FC = () => {
             </div>
             
             <TabsContent value="table" className="flex-1 p-0">
-              <DataTable data={data} loading={loading} />
+              <DataTable 
+                data={data} 
+                loading={loading}
+                selectedRows={selectedRows}
+                onRowSelectionChange={setSelectedRows}
+              />
             </TabsContent>
             
             <TabsContent value="chart" className="flex-1 p-0">
@@ -125,6 +162,18 @@ export const DataExplorer: React.FC = () => {
           />
         )}
       </div>
+
+      <AdvancedAnalysisModal
+        open={showAnalysisModal}
+        onOpenChange={setShowAnalysisModal}
+        data={data}
+      />
+
+      <BulkDataEditModal
+        open={showBulkEditModal}
+        onOpenChange={setShowBulkEditModal}
+        selectedRecords={selectedData}
+      />
     </div>
   );
 };

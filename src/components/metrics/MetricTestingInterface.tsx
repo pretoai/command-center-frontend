@@ -1,33 +1,37 @@
-
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { 
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog";
+import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
-  FileText, 
-  Sliders, 
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue 
+} from "@/components/ui/select";
+import { 
   Play, 
-  Save,
+  Square, 
+  RotateCcw, 
+  CheckCircle, 
+  XCircle, 
+  AlertTriangle,
+  Code,
+  Database,
+  Timer,
+  Bug,
+  Activity,
   Download,
-  X
+  Settings,
+  Save,
+  Eye
 } from "lucide-react";
-import { Metric } from './MetricConfiguration';
-import { Textarea } from "@/components/ui/textarea";
+import { toast } from "sonner";
+import { Metric } from '@/types/metric';
 
 interface MetricTestingInterfaceProps {
   metric: Metric | null;
