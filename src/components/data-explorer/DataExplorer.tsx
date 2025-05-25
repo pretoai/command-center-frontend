@@ -1,0 +1,130 @@
+
+import React, { useState } from 'react';
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { 
+  Search, 
+  Plus, 
+  Download, 
+  RefreshCw, 
+  Table, 
+  BarChart3, 
+  Map,
+  Filter,
+  Play
+} from "lucide-react";
+import { DataExplorerHeader } from './DataExplorerHeader';
+import { QueryBuilder } from './QueryBuilder';
+import { FilterPanel } from './FilterPanel';
+import { DataTable } from './DataTable';
+import { DataChart } from './DataChart';
+import { DataMap } from './DataMap';
+import { SavedViewsPanel } from './SavedViewsPanel';
+import { useDataExplorer } from './DataExplorerLogic';
+
+export const DataExplorer: React.FC = () => {
+  const {
+    view,
+    setView,
+    showFilterPanel,
+    setShowFilterPanel,
+    showSavedViews,
+    setShowSavedViews,
+    queryConfig,
+    updateQueryConfig,
+    data,
+    loading,
+    executeQuery,
+    exportData,
+    saveView
+  } = useDataExplorer();
+
+  return (
+    <div className="h-full flex flex-col">
+      <DataExplorerHeader 
+        onRefresh={executeQuery}
+        onExport={exportData}
+        onSaveView={saveView}
+        lastUpdated="2 minutes ago"
+      />
+      
+      <div className="p-6 border-b">
+        <QueryBuilder 
+          config={queryConfig}
+          onConfigChange={updateQueryConfig}
+          onExecute={executeQuery}
+          loading={loading}
+        />
+      </div>
+      
+      <div className="flex flex-1 overflow-hidden">
+        {showFilterPanel && (
+          <FilterPanel 
+            className="w-80 border-r"
+            onClose={() => setShowFilterPanel(false)}
+          />
+        )}
+        
+        <div className="flex-1 overflow-hidden">
+          <Tabs value={view} onValueChange={(v) => setView(v as 'table' | 'chart' | 'map')}>
+            <div className="px-4 py-2 border-b flex justify-between items-center">
+              <TabsList>
+                <TabsTrigger value="table">
+                  <Table className="h-4 w-4 mr-2" />
+                  Table View
+                </TabsTrigger>
+                <TabsTrigger value="chart">
+                  <BarChart3 className="h-4 w-4 mr-2" />
+                  Chart View
+                </TabsTrigger>
+                <TabsTrigger value="map">
+                  <Map className="h-4 w-4 mr-2" />
+                  Map View
+                </TabsTrigger>
+              </TabsList>
+              
+              <div className="flex items-center space-x-2">
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => setShowFilterPanel(!showFilterPanel)}
+                >
+                  <Filter className="h-4 w-4 mr-2" />
+                  {showFilterPanel ? 'Hide Filters' : 'Show Filters'}
+                </Button>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => setShowSavedViews(!showSavedViews)}
+                >
+                  Saved Views
+                </Button>
+              </div>
+            </div>
+            
+            <TabsContent value="table" className="flex-1 p-0">
+              <DataTable data={data} loading={loading} />
+            </TabsContent>
+            
+            <TabsContent value="chart" className="flex-1 p-0">
+              <DataChart data={data} loading={loading} />
+            </TabsContent>
+            
+            <TabsContent value="map" className="flex-1 p-0">
+              <DataMap data={data} loading={loading} />
+            </TabsContent>
+          </Tabs>
+        </div>
+        
+        {showSavedViews && (
+          <SavedViewsPanel 
+            className="w-64 border-l"
+            onClose={() => setShowSavedViews(false)}
+          />
+        )}
+      </div>
+    </div>
+  );
+};

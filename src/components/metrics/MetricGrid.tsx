@@ -1,11 +1,10 @@
-
 import React from 'react';
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { BarChart, Edit, MoreHorizontal, Copy, Calculator, Eye } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Metric } from './MetricConfiguration';
+import { Metric } from './MetricConfigurationLogic';
 
 interface MetricGridProps {
   metrics: Metric[];

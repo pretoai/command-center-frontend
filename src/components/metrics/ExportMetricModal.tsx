@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { Metric } from './MetricConfiguration';
+import { Metric } from './MetricConfigurationLogic';
 import {
   Download,
   FileJson,

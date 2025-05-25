@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { Metric } from './MetricConfiguration';
+import { Metric } from './MetricConfigurationLogic';
 import {
   Table,
   TableBody,

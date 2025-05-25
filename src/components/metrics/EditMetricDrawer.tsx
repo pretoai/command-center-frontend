@@ -20,7 +20,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { Metric } from './MetricConfiguration';
+import { Metric } from './MetricConfigurationLogic';
 import { toast } from "sonner";
 
 interface EditMetricDrawerProps {
