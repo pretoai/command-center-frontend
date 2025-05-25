@@ -1,19 +1,7 @@
 
 import { useState } from 'react';
 import { toast } from "sonner";
-
-export interface Metric {
-  id: string;
-  name: string;
-  category: string;
-  status: 'Active' | 'Draft' | 'Deprecated';
-  description: string;
-  dataSourceCount: number;
-  lastUpdated: string;
-  version: string;
-  usedInCities: number;
-  confidenceScore: number;
-}
+import { Metric } from '@/types/metric';
 
 export const useMetricConfiguration = () => {
   const [view, setView] = useState<'list' | 'grid'>('list');
@@ -36,85 +24,65 @@ export const useMetricConfiguration = () => {
       id: 'M1001',
       name: 'Overall Safety Index',
       category: 'Overall Safety',
-      status: 'Active',
+      status: 'active',
       description: 'Comprehensive measure of overall safety in an area',
       dataSourceCount: 8,
       lastUpdated: '2025-05-01',
       version: '2.3',
       usedInCities: 24,
-      confidenceScore: 92
+      confidenceScore: 92,
+      dataType: 'number',
+      validationRules: [],
+      sources: ['Police API', 'City Portal', 'Emergency Services'],
+      createdAt: '2025-01-01',
+      updatedAt: '2025-05-01',
+      createdBy: 'System Admin',
+      tags: ['safety', 'index', 'primary'],
+      priority: 'high',
+      isSystem: true,
+      formula: 'weighted_average(crime_rate, harassment_rate, emergency_response)'
     },
     {
       id: 'M1002',
       name: 'Street Harassment Rate',
       category: 'Harassment Level',
-      status: 'Active',
+      status: 'active',
       description: 'Frequency of reported street harassment incidents',
       dataSourceCount: 3,
       lastUpdated: '2025-04-28',
       version: '1.8',
       usedInCities: 18,
-      confidenceScore: 84
+      confidenceScore: 84,
+      dataType: 'percentage',
+      validationRules: [],
+      sources: ['Police Reports', 'Survey Data', 'Anonymous Tips'],
+      createdAt: '2025-01-15',
+      updatedAt: '2025-04-28',
+      createdBy: 'Safety Team',
+      tags: ['harassment', 'reports', 'incidents'],
+      priority: 'high',
+      isSystem: false
     },
     {
       id: 'M1003',
       name: 'Public Transit Safety Score',
       category: 'Transportation Safety',
-      status: 'Active',
+      status: 'active',
       description: 'Safety rating for public transportation systems',
       dataSourceCount: 5,
       lastUpdated: '2025-05-10',
       version: '2.1',
       usedInCities: 16,
-      confidenceScore: 88
-    },
-    {
-      id: 'M1004',
-      name: 'Night Safety Index',
-      category: 'Overall Safety',
-      status: 'Draft',
-      description: 'Safety assessment specific to evening and night hours',
-      dataSourceCount: 6,
-      lastUpdated: '2025-05-12',
-      version: '0.9',
-      usedInCities: 0,
-      confidenceScore: 76
-    },
-    {
-      id: 'M1005',
-      name: 'Digital Safety Score',
-      category: 'Digital Safety',
-      status: 'Active',
-      description: 'Assessment of digital privacy and security in public spaces',
-      dataSourceCount: 4,
-      lastUpdated: '2025-04-15',
-      version: '1.2',
-      usedInCities: 12,
-      confidenceScore: 81
-    },
-    {
-      id: 'M1006',
-      name: 'Medical Services Accessibility',
-      category: 'Health & Medical',
-      status: 'Active',
-      description: 'Measure of accessibility to emergency medical services',
-      dataSourceCount: 6,
-      lastUpdated: '2025-05-05',
-      version: '2.0',
-      usedInCities: 20,
-      confidenceScore: 94
-    },
-    {
-      id: 'M1007',
-      name: 'Petty Crime Index',
-      category: 'Petty Crime',
-      status: 'Deprecated',
-      description: 'Former index for minor property crimes',
-      dataSourceCount: 2,
-      lastUpdated: '2025-03-01',
-      version: '1.5',
-      usedInCities: 8,
-      confidenceScore: 68
+      confidenceScore: 88,
+      dataType: 'number',
+      validationRules: [],
+      sources: ['Transit Authority', 'Security Reports', 'User Feedback'],
+      createdAt: '2025-02-01',
+      updatedAt: '2025-05-10',
+      createdBy: 'Transport Team',
+      tags: ['transit', 'transportation', 'safety'],
+      priority: 'medium',
+      isSystem: false
     }
   ]);
 
@@ -165,7 +133,7 @@ export const useMetricConfiguration = () => {
       setMetrics(prev => 
         prev.map(metric => 
           selectedMetricIds.includes(metric.id) 
-            ? { ...metric, status: status as 'Active' | 'Draft' | 'Deprecated' }
+            ? { ...metric, status: status as 'active' | 'inactive' | 'configuring' }
             : metric
         )
       );
@@ -199,9 +167,9 @@ export const useMetricConfiguration = () => {
   });
 
   // Get counts for status summary
-  const activeCount = metrics.filter(m => m.status === 'Active').length;
-  const draftCount = metrics.filter(m => m.status === 'Draft').length;
-  const deprecatedCount = metrics.filter(m => m.status === 'Deprecated').length;
+  const activeCount = metrics.filter(m => m.status === 'active').length;
+  const draftCount = metrics.filter(m => m.status === 'configuring').length;
+  const deprecatedCount = metrics.filter(m => m.status === 'inactive').length;
 
   return {
     // State

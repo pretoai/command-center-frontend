@@ -16,6 +16,13 @@ export interface Metric {
   priority: 'high' | 'medium' | 'low';
   isSystem: boolean;
   formula?: string;
+  
+  // Additional properties used in MetricConfigurationLogic
+  dataSourceCount: number;
+  lastUpdated: string;
+  version: string;
+  usedInCities: number;
+  confidenceScore: number;
 }
 
 export interface ValidationRule {

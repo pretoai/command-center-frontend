@@ -1,36 +1,30 @@
+
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { 
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter
+} from "@/components/ui/dialog";
+import { 
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
-} from "@/components/ui/select";
-import { 
-  Play, 
-  Square, 
-  RotateCcw, 
-  CheckCircle, 
-  XCircle, 
-  AlertTriangle,
-  Code,
-  Database,
-  Timer,
-  Bug,
-  Activity,
-  Download,
-  Settings,
-  Save,
-  Eye
+  Sliders,
+  FileText,
+  X
 } from "lucide-react";
-import { toast } from "sonner";
 import { Metric } from '@/types/metric';
 
 interface MetricTestingInterfaceProps {
@@ -44,272 +38,215 @@ export const MetricTestingInterface: React.FC<MetricTestingInterfaceProps> = ({
   open,
   onOpenChange
 }) => {
-  const [activeTab, setActiveTab] = useState("manual");
-  const [testResult, setTestResult] = useState<number | null>(null);
-  const [testLevel, setTestLevel] = useState<string | null>(null);
-  const [showResult, setShowResult] = useState(false);
-  
-  const [source1Value, setSource1Value] = useState("78");
-  const [source2Value, setSource2Value] = useState("65");
-  const [source3Value, setSource3Value] = useState("52");
-  
-  const runTest = () => {
-    // Simple weighted average calculation based on the input values
-    const val1 = parseFloat(source1Value) || 0;
-    const val2 = parseFloat(source2Value) || 0;
-    const val3 = parseFloat(source3Value) || 0;
-    
-    // Apply weights (60%, 30%, 10%)
-    const result = (val1 * 0.6) + (val2 * 0.3) + (val3 * 0.1);
-    setTestResult(parseFloat(result.toFixed(1)));
-    
-    // Determine safety level
-    if (result >= 67) {
-      setTestLevel("High Safety");
-    } else if (result >= 34) {
-      setTestLevel("Medium Safety");
-    } else {
-      setTestLevel("Low Safety");
-    }
-    
-    setShowResult(true);
-  };
-  
-  const getResultBadgeColor = () => {
-    if (!testLevel) return "bg-gray-500";
-    
-    switch (testLevel) {
-      case "High Safety":
-        return "bg-green-500";
-      case "Medium Safety":
-        return "bg-yellow-500";
-      case "Low Safety":
-        return "bg-red-500";
-      default:
-        return "bg-blue-500";
-    }
-  };
-  
+  const [testData, setTestData] = useState('');
+  const [testResults, setTestResults] = useState<any>(null);
+  const [selectedDataset, setSelectedDataset] = useState('');
+  const [testParameters, setTestParameters] = useState({});
+
   if (!metric) return null;
+
+  const runTest = () => {
+    // Simulate test execution
+    const mockResults = {
+      score: Math.random() * 100,
+      confidence: Math.random() * 100,
+      breakdown: {
+        'Data Quality': Math.random() * 100,
+        'Coverage': Math.random() * 100,
+        'Reliability': Math.random() * 100
+      },
+      thresholds: {
+        high: 80,
+        medium: 60,
+        low: 40
+      }
+    };
+    setTestResults(mockResults);
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-4xl max-h-[90vh]">
         <DialogHeader>
-          <div className="flex justify-between items-start">
-            <div>
-              <DialogTitle>Test Metric: {metric.name}</DialogTitle>
-              <div className="flex items-center gap-2 mt-2">
-                <Badge variant="outline" className="bg-muted/50">{metric.id}</Badge>
-                <Badge variant="outline" className="bg-blue-50">v{metric.version}</Badge>
-              </div>
-            </div>
-            <Button variant="ghost" size="icon" onClick={() => onOpenChange(false)}>
-              <X className="h-4 w-4" />
-            </Button>
+          <div className="flex items-center justify-between">
+            <DialogTitle className="text-xl font-semibold">
+              Test Metric: {metric.name}
+            </DialogTitle>
+            <Badge variant="outline">Version {metric.version || '1.0'}</Badge>
           </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="absolute right-4 top-4"
+            onClick={() => onOpenChange(false)}
+          >
+            <X className="h-4 w-4" />
+          </Button>
         </DialogHeader>
         
-        <div className="mb-6">
-          <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="grid grid-cols-3 mb-6">
-              <TabsTrigger value="manual" className="flex items-center">
-                <Sliders className="h-4 w-4 mr-2" />
-                Manual Input
-              </TabsTrigger>
-              <TabsTrigger value="sample" className="flex items-center">
-                <FileText className="h-4 w-4 mr-2" />
-                Sample Data
-              </TabsTrigger>
-              <TabsTrigger value="batch" className="flex items-center">
-                <FileText className="h-4 w-4 mr-2" />
-                Batch Test
-              </TabsTrigger>
-            </TabsList>
+        <Tabs defaultValue="configuration" className="w-full">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="configuration">
+              <Sliders className="h-4 w-4 mr-2" />
+              Configuration
+            </TabsTrigger>
+            <TabsTrigger value="data">
+              <FileText className="h-4 w-4 mr-2" />
+              Test Data
+            </TabsTrigger>
+            <TabsTrigger value="results">
+              <FileText className="h-4 w-4 mr-2" />
+              Results
+            </TabsTrigger>
+          </TabsList>
+          
+          <TabsContent value="configuration" className="space-y-4 mt-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="dataset">Test Dataset</Label>
+                <Select value={selectedDataset} onValueChange={setSelectedDataset}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select test dataset" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="sample">Sample Data</SelectItem>
+                    <SelectItem value="historical">Historical Data</SelectItem>
+                    <SelectItem value="live">Live Data</SelectItem>
+                    <SelectItem value="custom">Custom Data</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="confidence">Confidence Level</Label>
+                <Select>
+                  <SelectTrigger>
+                    <SelectValue placeholder="95%" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="90">90%</SelectItem>
+                    <SelectItem value="95">95%</SelectItem>
+                    <SelectItem value="99">99%</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
             
-            <TabsContent value="manual" className="space-y-4">
-              <div className="bg-muted/30 p-4 rounded-md">
-                <h3 className="font-medium mb-3">Input Values</h3>
-                <div className="space-y-4">
-                  <div>
-                    <label className="text-sm font-medium mb-1 block">Police Reports API (60% weight)</label>
-                    <Input 
-                      type="number" 
-                      placeholder="Enter value" 
-                      value={source1Value}
-                      onChange={(e) => setSource1Value(e.target.value)}
-                    />
-                  </div>
-                  
-                  <div>
-                    <label className="text-sm font-medium mb-1 block">Public Survey Data (30% weight)</label>
-                    <Input 
-                      type="number" 
-                      placeholder="Enter value" 
-                      value={source2Value}
-                      onChange={(e) => setSource2Value(e.target.value)}
-                    />
-                  </div>
-                  
-                  <div>
-                    <label className="text-sm font-medium mb-1 block">Social Media Analysis (10% weight)</label>
-                    <Input 
-                      type="number" 
-                      placeholder="Enter value" 
-                      value={source3Value}
-                      onChange={(e) => setSource3Value(e.target.value)}
-                    />
-                  </div>
-                </div>
-              </div>
-              
-              <div className="flex justify-center">
-                <Button onClick={runTest}>
-                  <Play className="h-4 w-4 mr-2" />
-                  Run Test
-                </Button>
-              </div>
-              
-              {showResult && (
-                <div className="bg-muted/30 p-4 rounded-md">
-                  <h3 className="font-medium mb-3">Test Result</h3>
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-center">
-                      <div className="w-32 h-32 rounded-full bg-blue-100 border-8 border-blue-500 flex items-center justify-center mb-4">
-                        <span className="text-3xl font-bold text-blue-800">{testResult}</span>
-                      </div>
-                    </div>
-                    
-                    <div className="flex items-center justify-center">
-                      <Badge className={getResultBadgeColor()}>
-                        {testLevel}
-                      </Badge>
-                    </div>
-                    
-                    <div className="bg-white p-3 rounded border">
-                      <div className="text-sm font-medium mb-2">Calculation Breakdown</div>
-                      <div className="space-y-1 font-mono text-xs">
-                        <div>Police Reports API: <span className="font-medium">{source1Value}</span> × <span className="text-primary">0.6</span> = <span className="font-medium">{(parseFloat(source1Value) * 0.6).toFixed(1)}</span></div>
-                        <div>Public Survey Data: <span className="font-medium">{source2Value}</span> × <span className="text-primary">0.3</span> = <span className="font-medium">{(parseFloat(source2Value) * 0.3).toFixed(1)}</span></div>
-                        <div>Social Media Analysis: <span className="font-medium">{source3Value}</span> × <span className="text-primary">0.1</span> = <span className="font-medium">{(parseFloat(source3Value) * 0.1).toFixed(1)}</span></div>
-                        <div className="mt-1 pt-1 border-t">
-                          Final Score: <span className="font-medium">{testResult}</span> ⟶ <Badge className={getResultBadgeColor()}>{testLevel}</Badge>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </TabsContent>
+            <div className="space-y-2">
+              <Label htmlFor="parameters">Test Parameters</Label>
+              <Textarea 
+                id="parameters"
+                placeholder="Enter test parameters as JSON..."
+                rows={4}
+              />
+            </div>
             
-            <TabsContent value="sample" className="space-y-4">
-              <div className="bg-muted/30 p-4 rounded-md">
-                <h3 className="font-medium mb-3">Sample Datasets</h3>
-                <div className="space-y-3">
-                  <div>
-                    <label className="text-sm font-medium mb-1 block">Select Dataset</label>
-                    <Select defaultValue="average">
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select dataset" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="average">Average City</SelectItem>
-                        <SelectItem value="high">High Safety Example</SelectItem>
-                        <SelectItem value="low">Low Safety Example</SelectItem>
-                        <SelectItem value="incomplete">Incomplete Data</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  
-                  <div className="border rounded-md p-3 bg-white">
-                    <h4 className="text-sm font-medium mb-2">Dataset Values</h4>
-                    <div className="space-y-2">
-                      <div className="flex justify-between text-sm">
-                        <span>Police Reports API:</span>
-                        <span className="font-medium">78</span>
-                      </div>
-                      <div className="flex justify-between text-sm">
-                        <span>Public Survey Data:</span>
-                        <span className="font-medium">65</span>
-                      </div>
-                      <div className="flex justify-between text-sm">
-                        <span>Social Media Analysis:</span>
-                        <span className="font-medium">52</span>
-                      </div>
-                    </div>
-                  </div>
+            <div className="space-y-2">
+              <Label>Algorithm Configuration</Label>
+              <div className="bg-gray-50 p-3 rounded-md">
+                <div className="text-sm">
+                  <strong>Formula:</strong> {metric.formula || 'Default calculation'}
+                </div>
+                <div className="text-sm mt-1">
+                  <strong>Data Type:</strong> {metric.dataType}
+                </div>
+                <div className="text-sm mt-1">
+                  <strong>Sources:</strong> {metric.sources.join(', ')}
                 </div>
               </div>
-              
-              <div className="flex justify-center">
-                <Button>
-                  <Play className="h-4 w-4 mr-2" />
-                  Run Test
-                </Button>
-              </div>
-              
-              <div className="bg-muted/30 p-4 rounded-md">
-                <div className="text-sm text-center text-muted-foreground">
-                  Run test to see results
-                </div>
-              </div>
-            </TabsContent>
+            </div>
+          </TabsContent>
+          
+          <TabsContent value="data" className="space-y-4 mt-4">
+            <div className="space-y-2">
+              <Label htmlFor="testData">Test Data Input</Label>
+              <Textarea 
+                id="testData"
+                value={testData}
+                onChange={(e) => setTestData(e.target.value)}
+                placeholder="Enter test data (JSON format)..."
+                rows={10}
+              />
+            </div>
             
-            <TabsContent value="batch" className="space-y-4">
-              <div className="bg-muted/30 p-4 rounded-md">
-                <h3 className="font-medium mb-3">Batch Test Configuration</h3>
-                <div className="space-y-3">
-                  <div>
-                    <label className="text-sm font-medium mb-1 block">Input Format</label>
-                    <Select defaultValue="json">
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select format" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="json">JSON</SelectItem>
-                        <SelectItem value="csv">CSV</SelectItem>
-                      </SelectContent>
-                    </Select>
+            <div className="flex space-x-2">
+              <Button variant="outline">Load Sample Data</Button>
+              <Button variant="outline">Import from File</Button>
+              <Button variant="outline">Use Live Data</Button>
+            </div>
+          </TabsContent>
+          
+          <TabsContent value="results" className="space-y-4 mt-4">
+            {testResults ? (
+              <div className="space-y-4">
+                <div className="grid grid-cols-3 gap-4">
+                  <div className="bg-blue-50 p-4 rounded-lg">
+                    <div className="text-2xl font-bold text-blue-600">
+                      {testResults.score.toFixed(1)}
+                    </div>
+                    <div className="text-sm text-blue-600">Safety Score</div>
                   </div>
                   
-                  <div>
-                    <label className="text-sm font-medium mb-1 block">Test Data</label>
-                    <Textarea 
-                      className="font-mono min-h-[150px]"
-                      placeholder='[
-  {"source1": 78, "source2": 65, "source3": 52},
-  {"source1": 85, "source2": 72, "source3": 60},
-  {"source1": 65, "source2": 58, "source3": 42}
-]'
-                    />
+                  <div className="bg-green-50 p-4 rounded-lg">
+                    <div className="text-2xl font-bold text-green-600">
+                      {testResults.confidence.toFixed(1)}%
+                    </div>
+                    <div className="text-sm text-green-600">Confidence</div>
+                  </div>
+                  
+                  <div className="bg-purple-50 p-4 rounded-lg">
+                    <div className="text-2xl font-bold text-purple-600">
+                      {Object.keys(testResults.breakdown).length}
+                    </div>
+                    <div className="text-sm text-purple-600">Components</div>
                   </div>
                 </div>
-              </div>
-              
-              <div className="flex justify-center">
-                <Button>
-                  <Play className="h-4 w-4 mr-2" />
-                  Run Batch Test
-                </Button>
-              </div>
-              
-              <div className="bg-muted/30 p-4 rounded-md">
-                <div className="text-sm text-center text-muted-foreground">
-                  Run test to see results
+                
+                <div className="space-y-2">
+                  <h4 className="font-medium">Score Breakdown</h4>
+                  {Object.entries(testResults.breakdown).map(([key, value]) => (
+                    <div key={key} className="flex justify-between items-center p-2 bg-gray-50 rounded">
+                      <span className="text-sm">{key}</span>
+                      <span className="text-sm font-medium">{(value as number).toFixed(1)}</span>
+                    </div>
+                  ))}
+                </div>
+                
+                <div className="space-y-2">
+                  <h4 className="font-medium">Threshold Analysis</h4>
+                  <div className="space-y-1">
+                    {Object.entries(testResults.thresholds).map(([level, threshold]) => (
+                      <div key={level} className="flex justify-between items-center text-sm">
+                        <span className="capitalize">{level} Safety</span>
+                        <span>{threshold}+ points</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                
+                <div className="bg-yellow-50 p-3 rounded-md">
+                  <h4 className="font-medium text-yellow-800">Recommendations</h4>
+                  <ul className="text-sm text-yellow-700 mt-1 space-y-1">
+                    <li>• Consider increasing data collection frequency</li>
+                    <li>• Review source reliability scores</li>
+                    <li>• Validate threshold configurations</li>
+                  </ul>
                 </div>
               </div>
-            </TabsContent>
-          </Tabs>
-        </div>
-        
-        <DialogFooter className="flex justify-between">
-          <Button variant="outline">
-            <Download className="h-4 w-4 mr-2" />
-            Export Results
+            ) : (
+              <div className="text-center py-8 text-muted-foreground">
+                <p>No test results available. Run a test to see results here.</p>
+              </div>
+            )}
+          </TabsContent>
+        </Tabs>
+
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            Close
           </Button>
-          <Button onClick={() => onOpenChange(false)}>
-            <Save className="h-4 w-4 mr-2" />
-            Save Settings
+          <Button onClick={runTest}>
+            Run Test
           </Button>
         </DialogFooter>
       </DialogContent>
