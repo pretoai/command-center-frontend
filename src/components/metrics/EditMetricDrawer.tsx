@@ -1,27 +1,26 @@
 
-import React, { useState } from 'react';
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
+import React from 'react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import {
+import { 
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetFooter
+} from "@/components/ui/sheet";
+import { 
   Select,
   SelectContent,
-  SelectGroup,
   SelectItem,
-  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
-import { Metric } from './MetricConfigurationLogic';
-import { toast } from "sonner";
+import { Switch } from "@/components/ui/switch";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Metric } from '@/types/metric';
 
 interface EditMetricDrawerProps {
   metric: Metric | null;
@@ -34,131 +33,157 @@ export const EditMetricDrawer: React.FC<EditMetricDrawerProps> = ({
   metric,
   open,
   onOpenChange,
-  onMetricUpdated,
+  onMetricUpdated
 }) => {
-  const [name, setName] = useState(metric?.name || '');
-  const [description, setDescription] = useState(metric?.description || '');
-  const [category, setCategory] = useState(metric?.category || '');
-  const [status, setStatus] = useState<'Active' | 'Draft' | 'Deprecated'>(
-    (metric?.status as 'Active' | 'Draft' | 'Deprecated') || 'Draft'
-  );
-  
-  // Reset state when metric changes
+  const [formData, setFormData] = React.useState<Partial<Metric>>({});
+
   React.useEffect(() => {
     if (metric) {
-      setName(metric.name);
-      setDescription(metric.description);
-      setCategory(metric.category);
-      setStatus(metric.status);
+      setFormData(metric);
     }
   }, [metric]);
 
   const handleSave = () => {
-    if (!metric) return;
-    
-    const updatedMetric: Metric = {
-      ...metric,
-      name,
-      description,
-      category,
-      status,
-      lastUpdated: new Date().toISOString().split('T')[0],
-    };
-    
-    onMetricUpdated(updatedMetric);
-    onOpenChange(false);
-    toast.success("Metric updated successfully");
+    if (metric && formData) {
+      const updatedMetric: Metric = {
+        ...metric,
+        ...formData,
+        updatedAt: new Date().toISOString(),
+      };
+      onMetricUpdated(updatedMetric);
+      onOpenChange(false);
+    }
   };
 
   if (!metric) return null;
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="sm:max-w-lg w-full">
+      <SheetContent className="w-[600px] sm:max-w-[600px]">
         <SheetHeader>
-          <SheetTitle>Edit Metric</SheetTitle>
-          <SheetDescription>
-            Make changes to the metric configuration.
-          </SheetDescription>
+          <SheetTitle>Edit Metric: {metric.name}</SheetTitle>
         </SheetHeader>
         
-        <div className="py-6 space-y-6">
-          <div className="space-y-2">
-            <label htmlFor="name" className="text-sm font-medium">Name</label>
-            <Input 
-              id="name"
-              value={name} 
-              onChange={(e) => setName(e.target.value)} 
-              placeholder="Metric name" 
-            />
-          </div>
-          
-          <div className="space-y-2">
-            <label htmlFor="description" className="text-sm font-medium">Description</label>
-            <Textarea 
-              id="description"
-              value={description} 
-              onChange={(e) => setDescription(e.target.value)} 
-              placeholder="Describe the purpose and usage of this metric" 
-              rows={4}
-            />
-          </div>
-          
-          <div className="space-y-2">
-            <label htmlFor="category" className="text-sm font-medium">Category</label>
-            <Input 
-              id="category"
-              value={category} 
-              onChange={(e) => setCategory(e.target.value)} 
-              placeholder="Metric category" 
-            />
-          </div>
-          
-          <div className="space-y-2">
-            <label htmlFor="status" className="text-sm font-medium">Status</label>
-            <Select 
-              value={status} 
-              onValueChange={(value: 'Active' | 'Draft' | 'Deprecated') => setStatus(value)}
-            >
-              <SelectTrigger id="status">
-                <SelectValue placeholder="Select a status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectLabel>Status</SelectLabel>
-                  <SelectItem value="Active">Active</SelectItem>
-                  <SelectItem value="Draft">Draft</SelectItem>
-                  <SelectItem value="Deprecated">Deprecated</SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </div>
-          
-          <Separator />
-          
-          <div className="flex flex-col space-y-4">
-            <div className="text-sm font-medium">Version Information</div>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-2">
-              <div className="text-sm text-muted-foreground">Current Version:</div>
-              <div className="text-sm">{metric.version}</div>
-              
-              <div className="text-sm text-muted-foreground">Last Updated:</div>
-              <div className="text-sm">{metric.lastUpdated}</div>
-              
-              <div className="text-sm text-muted-foreground">Used In:</div>
-              <div className="text-sm">{metric.usedInCities} cities</div>
+        <ScrollArea className="h-[calc(100vh-200px)] mt-6">
+          <div className="space-y-6">
+            <div>
+              <Label htmlFor="name">Metric Name</Label>
+              <Input
+                id="name"
+                value={formData.name || ''}
+                onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="description">Description</Label>
+              <Textarea
+                id="description"
+                value={formData.description || ''}
+                onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="category">Category</Label>
+              <Select 
+                value={formData.category || ''} 
+                onValueChange={(value) => setFormData(prev => ({ ...prev, category: value }))}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select category" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Overall Safety">Overall Safety</SelectItem>
+                  <SelectItem value="Harassment Level">Harassment Level</SelectItem>
+                  <SelectItem value="Transportation Safety">Transportation Safety</SelectItem>
+                  <SelectItem value="Petty Crime">Petty Crime</SelectItem>
+                  <SelectItem value="Health & Medical">Health & Medical</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label htmlFor="dataType">Data Type</Label>
+              <Select 
+                value={formData.dataType || ''} 
+                onValueChange={(value) => setFormData(prev => ({ ...prev, dataType: value as any }))}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select data type" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="number">Number</SelectItem>
+                  <SelectItem value="percentage">Percentage</SelectItem>
+                  <SelectItem value="boolean">Boolean</SelectItem>
+                  <SelectItem value="text">Text</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label htmlFor="priority">Priority</Label>
+              <Select 
+                value={formData.priority || ''} 
+                onValueChange={(value) => setFormData(prev => ({ ...prev, priority: value as any }))}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select priority" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="high">High</SelectItem>
+                  <SelectItem value="medium">Medium</SelectItem>
+                  <SelectItem value="low">Low</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label htmlFor="status">Status</Label>
+              <Select 
+                value={formData.status || ''} 
+                onValueChange={(value) => setFormData(prev => ({ ...prev, status: value as any }))}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="active">Active</SelectItem>
+                  <SelectItem value="inactive">Inactive</SelectItem>
+                  <SelectItem value="configuring">Configuring</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label htmlFor="formula">Formula (Optional)</Label>
+              <Textarea
+                id="formula"
+                value={formData.formula || ''}
+                onChange={(e) => setFormData(prev => ({ ...prev, formula: e.target.value }))}
+                placeholder="Enter calculation formula..."
+              />
+            </div>
+
+            <div className="flex items-center space-x-2">
+              <Switch
+                id="isSystem"
+                checked={formData.isSystem || false}
+                onCheckedChange={(checked) => setFormData(prev => ({ ...prev, isSystem: checked }))}
+              />
+              <Label htmlFor="isSystem">System Metric</Label>
             </div>
           </div>
-        </div>
-        
-        <div className="flex justify-end gap-2 mt-4">
+        </ScrollArea>
+
+        <SheetFooter className="mt-6">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
           <Button onClick={handleSave}>
             Save Changes
           </Button>
-        </div>
+        </SheetFooter>
       </SheetContent>
     </Sheet>
   );

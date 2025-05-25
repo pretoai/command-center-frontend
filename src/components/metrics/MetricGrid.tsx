@@ -1,10 +1,16 @@
+
 import React from 'react';
-import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { BarChart, Edit, MoreHorizontal, Copy, Calculator, Eye } from "lucide-react";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Metric } from './MetricConfigurationLogic';
+import { MoreHorizontal, Play, Edit, Eye } from "lucide-react";
+import { Metric } from '@/types/metric';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface MetricGridProps {
   metrics: Metric[];
@@ -13,154 +19,106 @@ interface MetricGridProps {
   onTestMetric: (metric: Metric) => void;
 }
 
-export const MetricGrid: React.FC<MetricGridProps> = ({ 
+export const MetricGrid: React.FC<MetricGridProps> = ({
   metrics,
   onViewDetails,
   onEditMetric,
-  onTestMetric 
+  onTestMetric
 }) => {
-  const getStatusBadge = (status: string) => {
+  const getStatusColor = (status: string) => {
     switch (status) {
-      case 'Active':
-        return <Badge className="bg-green-500">Active</Badge>;
-      case 'Draft':
-        return <Badge className="bg-yellow-500">Draft</Badge>;
-      case 'Deprecated':
-        return <Badge className="bg-gray-500">Deprecated</Badge>;
-      default:
-        return <Badge>{status}</Badge>;
+      case 'active': return 'bg-green-100 text-green-800';
+      case 'configuring': return 'bg-yellow-100 text-yellow-800';
+      default: return 'bg-gray-100 text-gray-800';
     }
   };
 
-  const getCategoryIcon = (category: string) => {
-    // Simple function to return an icon based on category
-    return <BarChart className="h-8 w-8 text-primary/80" />;
+  const getPriorityColor = (priority: string) => {
+    switch (priority) {
+      case 'high': return 'bg-red-100 text-red-800';
+      case 'medium': return 'bg-yellow-100 text-yellow-800';
+      case 'low': return 'bg-green-100 text-green-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
   };
-  
+
   return (
-    <div className="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 overflow-y-auto">
-      {metrics.length > 0 ? (
-        metrics.map(metric => (
-          <Card 
-            key={metric.id} 
-            className="overflow-hidden hover:shadow-md transition-shadow cursor-pointer"
-            onClick={() => onViewDetails(metric)}
-          >
-            <CardHeader className="p-4 pb-2 flex flex-row justify-between items-start">
-              <div className="space-y-1">
-                <div className="flex items-center space-x-2">
-                  {getStatusBadge(metric.status)}
-                  <span className="text-xs text-muted-foreground">{metric.id}</span>
-                </div>
-                <h3 className="font-semibold">{metric.name}</h3>
-              </div>
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 p-4">
+      {metrics.map((metric) => (
+        <Card key={metric.id} className="hover:shadow-md transition-shadow">
+          <CardHeader className="pb-3">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-lg">{metric.name}</CardTitle>
               <DropdownMenu>
-                <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-                  <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon">
                     <MoreHorizontal className="h-4 w-4" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                  <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={() => onViewDetails(metric)}>
-                    <Eye className="h-4 w-4 mr-2" /> View Details
+                    <Eye className="mr-2 h-4 w-4" />
+                    View Details
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => onEditMetric(metric)}>
-                    <Edit className="h-4 w-4 mr-2" /> Edit
+                    <Edit className="mr-2 h-4 w-4" />
+                    Edit
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => onTestMetric(metric)}>
-                    <Calculator className="h-4 w-4 mr-2" /> Test
+                    <Play className="mr-2 h-4 w-4" />
+                    Test
                   </DropdownMenuItem>
-                  <DropdownMenuItem>
-                    <Copy className="h-4 w-4 mr-2" /> Clone
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem>
-                    <BarChart className="h-4 w-4 mr-2" /> View Usage
-                  </DropdownMenuItem>
-                  <DropdownMenuItem>Export Configuration</DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  {metric.status === 'Active' ? (
-                    <DropdownMenuItem className="text-yellow-600">Disable</DropdownMenuItem>
-                  ) : (
-                    <DropdownMenuItem className="text-green-600">Enable</DropdownMenuItem>
-                  )}
-                  {metric.status !== 'Deprecated' && (
-                    <DropdownMenuItem className="text-red-600">Deprecate</DropdownMenuItem>
-                  )}
                 </DropdownMenuContent>
               </DropdownMenu>
-            </CardHeader>
-            <CardContent className="p-4 pt-0">
-              <div className="text-sm text-muted-foreground mb-3">{metric.description}</div>
-              
-              <div className="grid grid-cols-2 gap-2">
-                <div className="p-2 bg-muted/30 rounded text-center">
-                  <div className="text-xs text-muted-foreground">Sources</div>
-                  <div className="font-medium">{metric.dataSourceCount}</div>
-                </div>
-                <div className="p-2 bg-muted/30 rounded text-center">
-                  <div className="text-xs text-muted-foreground">Cities</div>
-                  <div className="font-medium">{metric.usedInCities}</div>
-                </div>
+            </div>
+            <div className="flex gap-2">
+              <Badge className={getStatusColor(metric.status)}>
+                {metric.status}
+              </Badge>
+              <Badge className={getPriorityColor(metric.priority)}>
+                {metric.priority}
+              </Badge>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-muted-foreground mb-4">
+              {metric.description}
+            </p>
+            
+            <div className="space-y-2 text-sm">
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Category:</span>
+                <span>{metric.category}</span>
               </div>
-              
-              <div className="mt-3">
-                <div className="text-xs text-muted-foreground mb-1">Confidence score</div>
-                <div className="flex items-center">
-                  <span className="font-medium mr-2">{metric.confidenceScore}</span>
-                  <div className="flex-1 h-2 bg-gray-200 rounded overflow-hidden">
-                    <div 
-                      className={`h-full ${
-                        metric.confidenceScore >= 90 ? "bg-green-500" :
-                        metric.confidenceScore >= 70 ? "bg-yellow-500" :
-                        "bg-red-500"
-                      }`}
-                      style={{ width: `${metric.confidenceScore}%` }}
-                    />
-                  </div>
-                </div>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Data Type:</span>
+                <span className="capitalize">{metric.dataType}</span>
               </div>
-            </CardContent>
-            <CardFooter className="p-4 pt-0 flex justify-between">
-              <div className="text-xs text-muted-foreground">
-                <span>v{metric.version}</span>
-                <span className="mx-1">•</span>
-                <span>Updated {metric.lastUpdated}</span>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Sources:</span>
+                <span>{metric.dataSourceCount || metric.sources.length}</span>
               </div>
-              <div className="flex space-x-1">
-                <Button 
-                  variant="ghost" 
-                  size="sm" 
-                  className="h-8 w-8 p-0"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onTestMetric(metric);
-                  }}
-                >
-                  <Calculator className="h-4 w-4" />
-                </Button>
-                <Button 
-                  variant="ghost" 
-                  size="sm" 
-                  className="h-8 w-8 p-0"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onEditMetric(metric);
-                  }}
-                >
-                  <Edit className="h-4 w-4" />
-                </Button>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Cities:</span>
+                <span>{metric.usedInCities || 0}</span>
               </div>
-            </CardFooter>
-          </Card>
-        ))
-      ) : (
-        <div className="col-span-full py-8 text-center text-muted-foreground">
-          No metrics found matching your criteria
-        </div>
-      )}
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Confidence:</span>
+                <span>{metric.confidenceScore || 0}%</span>
+              </div>
+            </div>
+
+            <div className="mt-4 flex gap-2">
+              <Button size="sm" variant="outline" onClick={() => onViewDetails(metric)}>
+                View
+              </Button>
+              <Button size="sm" onClick={() => onEditMetric(metric)}>
+                Edit
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      ))}
     </div>
   );
 };

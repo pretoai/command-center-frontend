@@ -1,13 +1,12 @@
 
-import React, { useState } from 'react';
+import React from 'react';
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { 
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogFooter,
+  DialogFooter
 } from "@/components/ui/dialog";
 import { 
   Select,
@@ -16,18 +15,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
-import { toast } from "sonner";
-import { Metric } from './MetricConfigurationLogic';
-import {
-  Download,
-  FileJson,
-  FileText,
-  Code,
-  DatabaseBackup,
-  Check,
-  X
-} from "lucide-react";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Metric } from '@/types/metric';
 
 interface ExportMetricModalProps {
   metrics: Metric[];
@@ -40,227 +30,104 @@ export const ExportMetricModal: React.FC<ExportMetricModalProps> = ({
   metrics,
   selectedMetricIds,
   open,
-  onOpenChange,
+  onOpenChange
 }) => {
-  const [exportFormat, setExportFormat] = useState("json");
-  const [includeOptions, setIncludeOptions] = useState({
-    metadata: true,
-    algorithm: true,
-    thresholds: true,
-    dataSources: true,
-    visualizationSettings: false,
-    usageStats: false,
-    versionHistory: false
-  });
-  
+  const [format, setFormat] = React.useState<string>('json');
+  const [includeConfig, setIncludeConfig] = React.useState(true);
+  const [includeData, setIncludeData] = React.useState(false);
+
   const selectedMetrics = metrics.filter(m => selectedMetricIds.includes(m.id));
-  
+
   const handleExport = () => {
-    // In a real app, this would generate a file for download
-    toast.success(`${selectedMetrics.length} metrics exported as ${exportFormat.toUpperCase()}`);
+    const exportData = {
+      format,
+      includeConfig,
+      includeData,
+      metrics: selectedMetrics,
+      exportedAt: new Date().toISOString()
+    };
+
+    const dataStr = JSON.stringify(exportData, null, 2);
+    const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+    
+    const exportFileDefaultName = `metrics-export-${new Date().toISOString().split('T')[0]}.${format}`;
+    
+    const linkElement = document.createElement('a');
+    linkElement.setAttribute('href', dataUri);
+    linkElement.setAttribute('download', exportFileDefaultName);
+    linkElement.click();
+    
     onOpenChange(false);
   };
-  
-  const toggleOption = (option: string) => {
-    setIncludeOptions(prev => ({
-      ...prev,
-      [option]: !prev[option as keyof typeof prev]
-    }));
-  };
-  
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[550px]">
+      <DialogContent className="max-w-md">
         <DialogHeader>
-          <div className="flex justify-between items-start">
-            <DialogTitle>Export Metrics</DialogTitle>
-            <Button variant="ghost" size="icon" onClick={() => onOpenChange(false)}>
-              <X className="h-4 w-4" />
-            </Button>
-          </div>
+          <DialogTitle>Export Metrics</DialogTitle>
         </DialogHeader>
         
-        <div className="space-y-6">
+        <div className="space-y-4">
           <div>
-            <h3 className="text-sm font-medium mb-3">Selected Metrics ({selectedMetrics.length})</h3>
-            {selectedMetrics.length > 0 ? (
-              <div className="border rounded-md max-h-40 overflow-y-auto">
-                <div className="p-3 divide-y">
-                  {selectedMetrics.map(metric => (
-                    <div key={metric.id} className="flex items-center justify-between py-2">
-                      <div className="flex items-center">
-                        <span className="text-sm">{metric.name}</span>
-                        <span className="text-xs text-muted-foreground ml-2">{metric.id}</span>
-                      </div>
-                      <Badge className={
-                        metric.status === 'Active' 
-                          ? 'bg-green-500' 
-                          : metric.status === 'Draft' 
-                          ? 'bg-yellow-500' 
-                          : 'bg-gray-500'
-                      }>
-                        {metric.status}
-                      </Badge>
-                    </div>
-                  ))}
+            <Label className="text-sm font-medium">
+              Exporting {selectedMetrics.length} metric(s)
+            </Label>
+            <div className="mt-2 max-h-32 overflow-y-auto border rounded p-2">
+              {selectedMetrics.map((metric) => (
+                <div key={metric.id} className="text-sm py-1">
+                  {metric.name}
                 </div>
-              </div>
-            ) : (
-              <div className="border rounded-md p-4 text-center">
-                <div className="text-muted-foreground">No metrics selected</div>
-              </div>
-            )}
+              ))}
+            </div>
           </div>
-          
-          <div className="space-y-3">
-            <h3 className="text-sm font-medium mb-2">Export Format</h3>
-            <Select value={exportFormat} onValueChange={setExportFormat}>
+
+          <div>
+            <Label htmlFor="format">Export Format</Label>
+            <Select value={format} onValueChange={setFormat}>
               <SelectTrigger>
                 <SelectValue placeholder="Select format" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="json">
-                  <div className="flex items-center">
-                    <FileJson className="h-4 w-4 mr-2" />
-                    <span>JSON</span>
-                  </div>
-                </SelectItem>
-                <SelectItem value="csv">
-                  <div className="flex items-center">
-                    <FileText className="h-4 w-4 mr-2" />
-                    <span>CSV</span>
-                  </div>
-                </SelectItem>
-                <SelectItem value="xml">
-                  <div className="flex items-center">
-                    <Code className="h-4 w-4 mr-2" />
-                    <span>XML</span>
-                  </div>
-                </SelectItem>
-                <SelectItem value="backup">
-                  <div className="flex items-center">
-                    <DatabaseBackup className="h-4 w-4 mr-2" />
-                    <span>Full Backup</span>
-                  </div>
-                </SelectItem>
+                <SelectItem value="json">JSON</SelectItem>
+                <SelectItem value="csv">CSV</SelectItem>
+                <SelectItem value="xlsx">Excel</SelectItem>
               </SelectContent>
             </Select>
           </div>
-          
-          <div className="space-y-3">
-            <h3 className="text-sm font-medium mb-2">Include in Export</h3>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="flex items-center space-x-2">
-                <Checkbox 
-                  id="metadata" 
-                  checked={includeOptions.metadata}
-                  onCheckedChange={() => toggleOption('metadata')}
-                />
-                <label 
-                  htmlFor="metadata" 
-                  className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                >
-                  Metadata
-                </label>
-              </div>
-              
-              <div className="flex items-center space-x-2">
-                <Checkbox 
-                  id="algorithm" 
-                  checked={includeOptions.algorithm}
-                  onCheckedChange={() => toggleOption('algorithm')}
-                />
-                <label 
-                  htmlFor="algorithm" 
-                  className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                >
-                  Algorithm Configuration
-                </label>
-              </div>
-              
-              <div className="flex items-center space-x-2">
-                <Checkbox 
-                  id="thresholds" 
-                  checked={includeOptions.thresholds}
-                  onCheckedChange={() => toggleOption('thresholds')}
-                />
-                <label 
-                  htmlFor="thresholds" 
-                  className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                >
-                  Thresholds
-                </label>
-              </div>
-              
-              <div className="flex items-center space-x-2">
-                <Checkbox 
-                  id="dataSources" 
-                  checked={includeOptions.dataSources}
-                  onCheckedChange={() => toggleOption('dataSources')}
-                />
-                <label 
-                  htmlFor="dataSources" 
-                  className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                >
-                  Data Source Mappings
-                </label>
-              </div>
-              
-              <div className="flex items-center space-x-2">
-                <Checkbox 
-                  id="visualizationSettings" 
-                  checked={includeOptions.visualizationSettings}
-                  onCheckedChange={() => toggleOption('visualizationSettings')}
-                />
-                <label 
-                  htmlFor="visualizationSettings" 
-                  className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                >
-                  Visualization Settings
-                </label>
-              </div>
-              
-              <div className="flex items-center space-x-2">
-                <Checkbox 
-                  id="usageStats" 
-                  checked={includeOptions.usageStats}
-                  onCheckedChange={() => toggleOption('usageStats')}
-                />
-                <label 
-                  htmlFor="usageStats" 
-                  className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                >
-                  Usage Statistics
-                </label>
-              </div>
-              
-              <div className="flex items-center space-x-2">
-                <Checkbox 
-                  id="versionHistory" 
-                  checked={includeOptions.versionHistory}
-                  onCheckedChange={() => toggleOption('versionHistory')}
-                />
-                <label 
-                  htmlFor="versionHistory" 
-                  className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                >
-                  Version History
-                </label>
-              </div>
+
+          <div className="space-y-2">
+            <Label>Include in Export</Label>
+            
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                id="includeConfig"
+                checked={includeConfig}
+                onCheckedChange={(checked) => setIncludeConfig(checked as boolean)}
+              />
+              <Label htmlFor="includeConfig" className="text-sm">
+                Configuration & Settings
+              </Label>
+            </div>
+
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                id="includeData"
+                checked={includeData}
+                onCheckedChange={(checked) => setIncludeData(checked as boolean)}
+              />
+              <Label htmlFor="includeData" className="text-sm">
+                Historical Data
+              </Label>
             </div>
           </div>
         </div>
-        
+
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button 
-            onClick={handleExport}
-            disabled={selectedMetrics.length === 0}
-          >
-            <Download className="h-4 w-4 mr-2" />
-            Export {selectedMetrics.length} {selectedMetrics.length === 1 ? 'Metric' : 'Metrics'}
+          <Button onClick={handleExport}>
+            Export
           </Button>
         </DialogFooter>
       </DialogContent>

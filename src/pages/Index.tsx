@@ -1,12 +1,13 @@
-
 import React from 'react';
-import { BarChart3, Database, Calendar, AlertTriangle } from "lucide-react";
+import { BarChart3, Database, Calendar, AlertTriangle, TrendingUp, Shield } from "lucide-react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import StatusCard from "@/components/dashboard/StatusCard";
 import CityStatusGrid from "@/components/dashboard/CityStatusGrid";
 import SystemHealthSection from "@/components/dashboard/SystemHealthSection";
 import ActivityFeed from "@/components/dashboard/ActivityFeed";
 import AlertPanel from "@/components/dashboard/AlertPanel";
+import { SystemStatusIndicator } from "@/components/dashboard/SystemStatusIndicator";
+import { MetricsPanel } from "@/components/dashboard/MetricsPanel";
 
 // Mock data for testing
 const mockCities = Array(50).fill(null).map((_, index) => ({
@@ -63,7 +64,16 @@ const Dashboard = () => {
   return (
     <DashboardLayout>
       <div className="space-y-8">
-        <h1 className="text-3xl font-bold">Dashboard</h1>
+        {/* Header Section */}
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold">Dashboard</h1>
+            <p className="text-muted-foreground">
+              Central command center for safety data collection
+            </p>
+          </div>
+          <SystemStatusIndicator />
+        </div>
         
         {/* Metrics Overview */}
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -96,6 +106,9 @@ const Dashboard = () => {
             status="warning"
           />
         </div>
+
+        {/* Metrics Panel */}
+        <MetricsPanel />
         
         {/* Main Content Grid */}
         <div className="grid gap-4 lg:grid-cols-3">

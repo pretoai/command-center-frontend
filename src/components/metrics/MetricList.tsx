@@ -1,23 +1,18 @@
 
 import React from 'react';
-import { Metric } from './MetricConfigurationLogic';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Metric } from '@/types/metric';
 import { 
-  Eye, 
-  Edit,
-  PlayCircle,
-  MoreHorizontal
-} from "lucide-react";
+  Table, 
+  TableBody, 
+  TableCell, 
+  TableHead, 
+  TableHeader, 
+  TableRow 
+} from "@/components/ui/table";
+import { MoreHorizontal, Eye, Edit, Play } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -42,117 +37,105 @@ export const MetricList: React.FC<MetricListProps> = ({
   onTestMetric,
   selectedIds,
   onSelectMetric,
-  onSelectAll,
+  onSelectAll
 }) => {
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'active': return 'bg-green-100 text-green-800';
+      case 'configuring': return 'bg-yellow-100 text-yellow-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const getPriorityColor = (priority: string) => {
+    switch (priority) {
+      case 'high': return 'bg-red-100 text-red-800';
+      case 'medium': return 'bg-yellow-100 text-yellow-800';
+      case 'low': return 'bg-green-100 text-green-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
   const allSelected = metrics.length > 0 && selectedIds.length === metrics.length;
   const someSelected = selectedIds.length > 0 && selectedIds.length < metrics.length;
-  
+
   return (
-    <div className="h-full overflow-auto border-t">
+    <div className="border rounded-lg">
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="w-10">
-              <Checkbox 
-                checked={allSelected} 
-                onCheckedChange={(checked) => onSelectAll(!!checked)}
-                className={someSelected ? "opacity-60" : ""}
+            <TableHead className="w-12">
+              <Checkbox
+                checked={allSelected}
+                ref={(ref) => {
+                  if (ref) ref.indeterminate = someSelected;
+                }}
+                onCheckedChange={(checked) => onSelectAll(checked as boolean)}
               />
             </TableHead>
-            <TableHead className="w-14">ID</TableHead>
             <TableHead>Name</TableHead>
             <TableHead>Category</TableHead>
             <TableHead>Status</TableHead>
-            <TableHead>Data Sources</TableHead>
-            <TableHead>Last Updated</TableHead>
-            <TableHead className="text-right">Actions</TableHead>
+            <TableHead>Priority</TableHead>
+            <TableHead>Data Type</TableHead>
+            <TableHead>Sources</TableHead>
+            <TableHead>Cities</TableHead>
+            <TableHead>Confidence</TableHead>
+            <TableHead>Updated</TableHead>
+            <TableHead className="w-20">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {metrics.length === 0 ? (
-            <TableRow>
-              <TableCell colSpan={8} className="text-center h-24 text-muted-foreground">
-                No metrics found.
+          {metrics.map((metric) => (
+            <TableRow key={metric.id}>
+              <TableCell>
+                <Checkbox
+                  checked={selectedIds.includes(metric.id)}
+                  onCheckedChange={(checked) => onSelectMetric(metric.id, checked as boolean)}
+                />
+              </TableCell>
+              <TableCell className="font-medium">{metric.name}</TableCell>
+              <TableCell>{metric.category}</TableCell>
+              <TableCell>
+                <Badge className={getStatusColor(metric.status)}>
+                  {metric.status}
+                </Badge>
+              </TableCell>
+              <TableCell>
+                <Badge variant="outline" className={getPriorityColor(metric.priority)}>
+                  {metric.priority}
+                </Badge>
+              </TableCell>
+              <TableCell className="capitalize">{metric.dataType}</TableCell>
+              <TableCell>{metric.dataSourceCount || metric.sources.length}</TableCell>
+              <TableCell>{metric.usedInCities || 0}</TableCell>
+              <TableCell>{metric.confidenceScore || 0}%</TableCell>
+              <TableCell>{metric.lastUpdated || metric.updatedAt}</TableCell>
+              <TableCell>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon">
+                      <MoreHorizontal className="h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={() => onViewDetails(metric)}>
+                      <Eye className="mr-2 h-4 w-4" />
+                      View Details
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => onEditMetric(metric)}>
+                      <Edit className="mr-2 h-4 w-4" />
+                      Edit
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => onTestMetric(metric)}>
+                      <Play className="mr-2 h-4 w-4" />
+                      Test
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </TableCell>
             </TableRow>
-          ) : (
-            metrics.map(metric => (
-              <TableRow key={metric.id}>
-                <TableCell>
-                  <Checkbox 
-                    checked={selectedIds.includes(metric.id)}
-                    onCheckedChange={(checked) => onSelectMetric(metric.id, !!checked)}
-                  />
-                </TableCell>
-                <TableCell className="font-mono text-xs">
-                  {metric.id}
-                </TableCell>
-                <TableCell>
-                  <div className="font-medium">{metric.name}</div>
-                  <div className="text-xs text-muted-foreground truncate max-w-[200px]">
-                    {metric.description}
-                  </div>
-                </TableCell>
-                <TableCell>{metric.category}</TableCell>
-                <TableCell>
-                  <Badge className={
-                    metric.status === 'Active' 
-                      ? 'bg-green-500' 
-                      : metric.status === 'Draft' 
-                      ? 'bg-yellow-500' 
-                      : 'bg-gray-500'
-                  }>
-                    {metric.status}
-                  </Badge>
-                </TableCell>
-                <TableCell>{metric.dataSourceCount}</TableCell>
-                <TableCell>{metric.lastUpdated}</TableCell>
-                <TableCell className="text-right">
-                  <div className="flex items-center justify-end space-x-1">
-                    <Button 
-                      variant="ghost" 
-                      size="icon" 
-                      onClick={() => onViewDetails(metric)}
-                    >
-                      <Eye className="h-4 w-4" />
-                    </Button>
-                    <Button 
-                      variant="ghost" 
-                      size="icon" 
-                      onClick={() => onEditMetric(metric)}
-                    >
-                      <Edit className="h-4 w-4" />
-                    </Button>
-                    <Button 
-                      variant="ghost" 
-                      size="icon" 
-                      onClick={() => onTestMetric(metric)}
-                    >
-                      <PlayCircle className="h-4 w-4" />
-                    </Button>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                          <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem onClick={() => onEditMetric(metric)}>
-                          Edit
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => onViewDetails(metric)}>
-                          View Details
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => onTestMetric(metric)}>
-                          Test Metric
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ))
-          )}
+          ))}
         </TableBody>
       </Table>
     </div>
