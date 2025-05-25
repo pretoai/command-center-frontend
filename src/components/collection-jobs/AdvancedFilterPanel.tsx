@@ -1,334 +1,300 @@
 
 import React, { useState } from 'react';
-import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Calendar } from "@/components/ui/calendar";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Slider } from "@/components/ui/slider";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Badge } from "@/components/ui/badge";
+import { CalendarIcon, X, Filter } from "lucide-react";
 import { format } from "date-fns";
-import { toast } from "@/hooks/use-toast";
 
-interface FilterValues {
+interface FilterOptions {
   status: string[];
   type: string[];
-  dateRange: {
-    from?: Date;
-    to?: Date;
-  };
-  cities: string[];
-  metrics: string[];
-  users: string[];
   priority: string[];
-  duration: [number, number];
+  createdBy: string;
+  dateRange: {
+    from: Date | undefined;
+    to: Date | undefined;
+  };
+  duration: {
+    min: number;
+    max: number;
+  };
+  tags: string[];
 }
 
 interface AdvancedFilterPanelProps {
   isOpen: boolean;
   onClose: () => void;
-  onApplyFilters: (filters: FilterValues) => void;
+  onApplyFilters: (filters: FilterOptions) => void;
+  currentFilters: FilterOptions;
 }
 
 export const AdvancedFilterPanel: React.FC<AdvancedFilterPanelProps> = ({
   isOpen,
   onClose,
-  onApplyFilters
+  onApplyFilters,
+  currentFilters
 }) => {
-  // Mock data
-  const cities = ["San Francisco", "New York", "Chicago", "Los Angeles", "Miami", "Seattle"];
-  const metrics = ["Crime Rate", "Emergency Response", "Street Lighting", "Traffic Safety", "Public Transit"];
-  const users = ["John Smith", "Jane Doe", "Robert Johnson", "Elizabeth Taylor", "System"];
-  
-  const [filters, setFilters] = useState<FilterValues>({
-    status: [],
-    type: [],
-    dateRange: {},
-    cities: [],
-    metrics: [],
-    users: [],
-    priority: [],
-    duration: [0, 180] // In minutes
-  });
+  const [filters, setFilters] = useState<FilterOptions>(currentFilters);
 
-  const handleCheckboxChange = (field: keyof Pick<FilterValues, "status" | "type" | "cities" | "metrics" | "users" | "priority">, value: string) => {
-    setFilters(prev => {
-      const currentValues = prev[field];
-      if (Array.isArray(currentValues)) {
-        return {
-          ...prev,
-          [field]: currentValues.includes(value)
-            ? currentValues.filter(item => item !== value)
-            : [...currentValues, value]
-        };
-      }
-      return prev;
-    });
+  const statusOptions = ['scheduled', 'queued', 'running', 'completed', 'failed'];
+  const typeOptions = ['Crime Data', 'Traffic Data', 'Weather Data', 'Social Media', 'Emergency Services'];
+  const priorityOptions = ['low', 'medium', 'high', 'critical'];
+  const userOptions = ['admin@preto.ai', 'System', 'john.doe@preto.ai', 'jane.smith@preto.ai'];
+
+  const handleStatusChange = (status: string, checked: boolean) => {
+    setFilters(prev => ({
+      ...prev,
+      status: checked 
+        ? [...prev.status, status]
+        : prev.status.filter(s => s !== status)
+    }));
   };
 
-  const handleReset = () => {
+  const handleTypeChange = (type: string, checked: boolean) => {
+    setFilters(prev => ({
+      ...prev,
+      type: checked 
+        ? [...prev.type, type]
+        : prev.type.filter(t => t !== type)
+    }));
+  };
+
+  const handlePriorityChange = (priority: string, checked: boolean) => {
+    setFilters(prev => ({
+      ...prev,
+      priority: checked 
+        ? [...prev.priority, priority]
+        : prev.priority.filter(p => p !== priority)
+    }));
+  };
+
+  const clearFilters = () => {
     setFilters({
       status: [],
       type: [],
-      dateRange: {},
-      cities: [],
-      metrics: [],
-      users: [],
       priority: [],
-      duration: [0, 180]
-    });
-    toast({
-      title: "Filters Reset",
-      description: "All filters have been cleared"
+      createdBy: '',
+      dateRange: { from: undefined, to: undefined },
+      duration: { min: 0, max: 240 },
+      tags: []
     });
   };
 
-  const handleApply = () => {
+  const applyFilters = () => {
     onApplyFilters(filters);
     onClose();
-    toast({
-      title: "Filters Applied",
-      description: "Job list has been filtered according to your criteria"
-    });
   };
 
+  const getActiveFilterCount = () => {
+    let count = 0;
+    if (filters.status.length > 0) count++;
+    if (filters.type.length > 0) count++;
+    if (filters.priority.length > 0) count++;
+    if (filters.createdBy) count++;
+    if (filters.dateRange.from || filters.dateRange.to) count++;
+    if (filters.duration.min > 0 || filters.duration.max < 240) count++;
+    return count;
+  };
+
+  if (!isOpen) return null;
+
   return (
-    <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent className="sm:max-w-md overflow-y-auto">
-        <SheetHeader>
-          <SheetTitle>Advanced Filters</SheetTitle>
-          <SheetDescription>
-            Filter jobs by multiple criteria
-          </SheetDescription>
-        </SheetHeader>
-        
-        <div className="py-6 space-y-6">
-          <div className="space-y-2">
-            <h3 className="text-sm font-medium">Job Status</h3>
-            <div className="grid grid-cols-2 gap-2">
-              {['Scheduled', 'Queued', 'Running', 'Completed', 'Failed', 'Cancelled'].map((status) => (
+    <div className="fixed inset-y-0 right-0 w-80 bg-background border-l shadow-lg z-50 overflow-y-auto">
+      <div className="p-4">
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-2">
+            <Filter className="h-5 w-5" />
+            <h3 className="font-semibold">Advanced Filters</h3>
+            {getActiveFilterCount() > 0 && (
+              <Badge variant="secondary">{getActiveFilterCount()}</Badge>
+            )}
+          </div>
+          <Button variant="ghost" size="sm" onClick={onClose}>
+            <X className="h-4 w-4" />
+          </Button>
+        </div>
+
+        <div className="space-y-4">
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm">Status</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {statusOptions.map(status => (
                 <div key={status} className="flex items-center space-x-2">
-                  <Checkbox 
-                    id={`status-${status}`} 
+                  <Checkbox
+                    id={`status-${status}`}
                     checked={filters.status.includes(status)}
-                    onCheckedChange={() => handleCheckboxChange('status', status)}
+                    onCheckedChange={(checked) => handleStatusChange(status, !!checked)}
                   />
-                  <label
-                    htmlFor={`status-${status}`}
-                    className="text-sm leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                  >
+                  <Label htmlFor={`status-${status}`} className="capitalize">
                     {status}
-                  </label>
+                  </Label>
                 </div>
               ))}
-            </div>
-          </div>
-          
-          <div className="space-y-2">
-            <h3 className="text-sm font-medium">Job Type</h3>
-            <div className="grid grid-cols-2 gap-2">
-              {['Single Source', 'Multiple Source', 'Full City Update', 'Full Metric Update', 'Custom'].map((type) => (
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm">Job Type</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {typeOptions.map(type => (
                 <div key={type} className="flex items-center space-x-2">
-                  <Checkbox 
+                  <Checkbox
                     id={`type-${type}`}
                     checked={filters.type.includes(type)}
-                    onCheckedChange={() => handleCheckboxChange('type', type)}
+                    onCheckedChange={(checked) => handleTypeChange(type, !!checked)}
                   />
-                  <label
-                    htmlFor={`type-${type}`}
-                    className="text-sm leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                  >
+                  <Label htmlFor={`type-${type}`} className="text-sm">
                     {type}
-                  </label>
+                  </Label>
                 </div>
               ))}
-            </div>
-          </div>
-          
-          <div className="space-y-2">
-            <h3 className="text-sm font-medium">Date Range</h3>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1">
-                <Label htmlFor="date-from">From</Label>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm">Priority</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {priorityOptions.map(priority => (
+                <div key={priority} className="flex items-center space-x-2">
+                  <Checkbox
+                    id={`priority-${priority}`}
+                    checked={filters.priority.includes(priority)}
+                    onCheckedChange={(checked) => handlePriorityChange(priority, !!checked)}
+                  />
+                  <Label htmlFor={`priority-${priority}`} className="capitalize">
+                    {priority}
+                  </Label>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm">Created By</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Select value={filters.createdBy} onValueChange={(value) => setFilters(prev => ({ ...prev, createdBy: value }))}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select user..." />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="">All Users</SelectItem>
+                  {userOptions.map(user => (
+                    <SelectItem key={user} value={user}>{user}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm">Date Range</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              <div>
+                <Label className="text-xs">From</Label>
                 <Popover>
                   <PopoverTrigger asChild>
-                    <Button
-                      variant={"outline"}
-                      className="w-full justify-start text-left font-normal"
-                    >
-                      {filters.dateRange.from ? (
-                        format(filters.dateRange.from, "PPP")
-                      ) : (
-                        <span>Pick a date</span>
-                      )}
+                    <Button variant="outline" className="w-full justify-start text-left font-normal">
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {filters.dateRange.from ? format(filters.dateRange.from, 'PPP') : 'Pick a date'}
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-auto p-0" align="start">
                     <Calendar
                       mode="single"
                       selected={filters.dateRange.from}
-                      onSelect={(date) => setFilters(prev => ({
-                        ...prev,
-                        dateRange: { ...prev.dateRange, from: date }
+                      onSelect={(date) => setFilters(prev => ({ 
+                        ...prev, 
+                        dateRange: { ...prev.dateRange, from: date } 
                       }))}
                       initialFocus
-                      className="p-3 pointer-events-auto"
                     />
                   </PopoverContent>
                 </Popover>
               </div>
-              <div className="space-y-1">
-                <Label htmlFor="date-to">To</Label>
+              <div>
+                <Label className="text-xs">To</Label>
                 <Popover>
                   <PopoverTrigger asChild>
-                    <Button
-                      variant={"outline"}
-                      className="w-full justify-start text-left font-normal"
-                    >
-                      {filters.dateRange.to ? (
-                        format(filters.dateRange.to, "PPP")
-                      ) : (
-                        <span>Pick a date</span>
-                      )}
+                    <Button variant="outline" className="w-full justify-start text-left font-normal">
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {filters.dateRange.to ? format(filters.dateRange.to, 'PPP') : 'Pick a date'}
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-auto p-0" align="start">
                     <Calendar
                       mode="single"
                       selected={filters.dateRange.to}
-                      onSelect={(date) => setFilters(prev => ({
-                        ...prev,
-                        dateRange: { ...prev.dateRange, to: date }
+                      onSelect={(date) => setFilters(prev => ({ 
+                        ...prev, 
+                        dateRange: { ...prev.dateRange, to: date } 
                       }))}
                       initialFocus
-                      className="p-3 pointer-events-auto"
                     />
                   </PopoverContent>
                 </Popover>
               </div>
-            </div>
-          </div>
-          
-          <div className="space-y-2">
-            <h3 className="text-sm font-medium">Cities</h3>
-            <div className="grid grid-cols-2 gap-2 max-h-32 overflow-y-auto">
-              {cities.map((city) => (
-                <div key={city} className="flex items-center space-x-2">
-                  <Checkbox 
-                    id={`city-${city}`}
-                    checked={filters.cities.includes(city)}
-                    onCheckedChange={() => handleCheckboxChange('cities', city)}
-                  />
-                  <label
-                    htmlFor={`city-${city}`}
-                    className="text-sm leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                  >
-                    {city}
-                  </label>
-                </div>
-              ))}
-            </div>
-          </div>
-          
-          <div className="space-y-2">
-            <h3 className="text-sm font-medium">Metrics</h3>
-            <div className="grid grid-cols-2 gap-2 max-h-32 overflow-y-auto">
-              {metrics.map((metric) => (
-                <div key={metric} className="flex items-center space-x-2">
-                  <Checkbox 
-                    id={`metric-${metric}`}
-                    checked={filters.metrics.includes(metric)}
-                    onCheckedChange={() => handleCheckboxChange('metrics', metric)}
-                  />
-                  <label
-                    htmlFor={`metric-${metric}`}
-                    className="text-sm leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                  >
-                    {metric}
-                  </label>
-                </div>
-              ))}
-            </div>
-          </div>
-          
-          <div className="space-y-2">
-            <h3 className="text-sm font-medium">Created By</h3>
-            <div className="grid grid-cols-1 gap-2">
-              {users.map((user) => (
-                <div key={user} className="flex items-center space-x-2">
-                  <Checkbox 
-                    id={`user-${user}`}
-                    checked={filters.users.includes(user)}
-                    onCheckedChange={() => handleCheckboxChange('users', user)}
-                  />
-                  <label
-                    htmlFor={`user-${user}`}
-                    className="text-sm leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                  >
-                    {user}
-                  </label>
-                </div>
-              ))}
-            </div>
-          </div>
-          
-          <div className="space-y-2">
-            <h3 className="text-sm font-medium">Priority Level</h3>
-            <div className="grid grid-cols-2 gap-2">
-              {['Critical', 'High', 'Medium', 'Low'].map((priority) => (
-                <div key={priority} className="flex items-center space-x-2">
-                  <Checkbox 
-                    id={`priority-${priority}`}
-                    checked={filters.priority.includes(priority)}
-                    onCheckedChange={() => handleCheckboxChange('priority', priority)}
-                  />
-                  <label
-                    htmlFor={`priority-${priority}`}
-                    className="text-sm leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                  >
-                    {priority}
-                  </label>
-                </div>
-              ))}
-            </div>
-          </div>
-          
-          <div className="space-y-4">
-            <div className="flex justify-between">
-              <h3 className="text-sm font-medium">Duration (minutes)</h3>
-              <span className="text-sm text-muted-foreground">
-                {filters.duration[0]} - {filters.duration[1]}
-              </span>
-            </div>
-            <Slider
-              value={filters.duration}
-              onValueChange={(value) => setFilters(prev => ({
-                ...prev, 
-                duration: [value[0], value[1]]
-              }))}
-              min={0}
-              max={180}
-              step={5}
-              className="w-full"
-            />
-            <div className="flex justify-between text-xs text-muted-foreground">
-              <span>0m</span>
-              <span>60m</span>
-              <span>120m</span>
-              <span>180m</span>
-            </div>
-          </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm">Duration (minutes)</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              <div>
+                <Label className="text-xs">Min</Label>
+                <Input
+                  type="number"
+                  value={filters.duration.min}
+                  onChange={(e) => setFilters(prev => ({
+                    ...prev,
+                    duration: { ...prev.duration, min: parseInt(e.target.value) || 0 }
+                  }))}
+                  min="0"
+                />
+              </div>
+              <div>
+                <Label className="text-xs">Max</Label>
+                <Input
+                  type="number"
+                  value={filters.duration.max}
+                  onChange={(e) => setFilters(prev => ({
+                    ...prev,
+                    duration: { ...prev.duration, max: parseInt(e.target.value) || 240 }
+                  }))}
+                  min="0"
+                />
+              </div>
+            </CardContent>
+          </Card>
         </div>
-        
-        <SheetFooter>
-          <div className="flex justify-between w-full">
-            <Button variant="outline" onClick={handleReset}>Reset All</Button>
-            <Button onClick={handleApply}>Apply Filters</Button>
-          </div>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
+
+        <div className="flex gap-2 mt-6">
+          <Button variant="outline" onClick={clearFilters} className="flex-1">
+            Clear All
+          </Button>
+          <Button onClick={applyFilters} className="flex-1">
+            Apply Filters
+          </Button>
+        </div>
+      </div>
+    </div>
   );
 };

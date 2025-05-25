@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { ValidationHeader } from './ValidationHeader';
 import { ValidationQueue } from './ValidationQueue';
@@ -8,6 +9,8 @@ import { SourceReliabilityModal } from './SourceReliabilityModal';
 import { DataImpactModal } from './DataImpactModal';
 import { ExpertReviewModal } from './expert-review/ExpertReviewModal';
 import { ValidationFilterDrawer } from './ValidationFilterDrawer';
+import { BatchValidationModal } from './BatchValidationModal';
+import { AnomalyDetectionModal } from './AnomalyDetectionModal';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/hooks/use-toast";
 
@@ -43,12 +46,15 @@ interface FilterOptions {
 export const ValidationWorkspace = () => {
   const [view, setView] = useState<'list' | 'board'>('list');
   const [selectedItem, setSelectedItem] = useState<ValidationItem | null>(null);
+  const [selectedItems, setSelectedItems] = useState<ValidationItem[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [showReviewPanel, setShowReviewPanel] = useState(false);
   const [showSourceReliability, setShowSourceReliability] = useState(false);
   const [showDataImpact, setShowDataImpact] = useState(false);
   const [showExpertReview, setShowExpertReview] = useState(false);
   const [showFiltersDrawer, setShowFiltersDrawer] = useState(false);
+  const [showBatchValidation, setShowBatchValidation] = useState(false);
+  const [showAnomalyDetection, setShowAnomalyDetection] = useState(false);
   const [filters, setFilters] = useState<FilterOptions>({
     severity: [],
     status: [],
@@ -194,12 +200,14 @@ export const ValidationWorkspace = () => {
     });
   };
 
-  const handleBatchAction = (action: string, selectedIds: string[]) => {
+  const handleBatchAction = (action: string, items: ValidationItem[], note?: string) => {
     // Handle batch actions
     toast({
-      title: "Batch Action",
-      description: `${action} applied to ${selectedIds.length} items`
+      title: "Batch Action Applied",
+      description: `${action} applied to ${items.length} items`
     });
+    setShowBatchValidation(false);
+    setSelectedItems([]);
   };
 
   const handleApplyFilters = (newFilters: FilterOptions) => {
@@ -228,6 +236,12 @@ export const ValidationWorkspace = () => {
     }
   };
 
+  const handleShowAnomalyDetection = () => {
+    if (selectedItem) {
+      setShowAnomalyDetection(true);
+    }
+  };
+
   const getFilteredItems = (filterOptions: FilterOptions = filters) => {
     return validationItems;
   };
@@ -245,8 +259,9 @@ export const ValidationWorkspace = () => {
         pendingCount={validationItems.filter(item => item.status === 'New').length}
         criticalCount={validationItems.filter(item => item.severity === 'Critical').length}
         onSearch={handleSearchChange}
-        onBatchAction={handleBatchAction}
+        onBatchAction={() => setShowBatchValidation(true)}
         onShowFilters={() => setShowFiltersDrawer(true)}
+        selectedCount={selectedItems.length}
       />
       
       <div className="px-4 py-2 border-b flex justify-between items-center">
@@ -267,6 +282,8 @@ export const ValidationWorkspace = () => {
               onSelectItem={handleSelectItem}
               onStatusChange={handleStatusChange}
               onAssign={handleAssign}
+              selectedItems={selectedItems}
+              onSelectionChange={setSelectedItems}
             />
           ) : (
             <ValidationBoard 
@@ -288,6 +305,7 @@ export const ValidationWorkspace = () => {
               onShowSourceReliability={handleShowSourceReliability}
               onShowDataImpact={handleShowDataImpact}
               onShowExpertReview={handleShowExpertReview}
+              onShowAnomalyDetection={handleShowAnomalyDetection}
             />
           </div>
         )}
@@ -319,8 +337,22 @@ export const ValidationWorkspace = () => {
             isOpen={showExpertReview}
             onClose={() => setShowExpertReview(false)}
           />
+
+          <AnomalyDetectionModal
+            isOpen={showAnomalyDetection}
+            onClose={() => setShowAnomalyDetection(false)}
+            dataType={selectedItem.dataType}
+            location={selectedItem.location}
+          />
         </>
       )}
+
+      <BatchValidationModal
+        isOpen={showBatchValidation}
+        onClose={() => setShowBatchValidation(false)}
+        selectedItems={selectedItems}
+        onBatchAction={handleBatchAction}
+      />
 
       <ValidationFilterDrawer 
         onApplyFilters={handleApplyFilters}

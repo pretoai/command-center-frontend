@@ -3,202 +3,220 @@ import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { X, Plus, AlertCircle } from "lucide-react";
-import { toast } from "@/hooks/use-toast";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
+import { ArrowRight, Plus, X, AlertTriangle } from "lucide-react";
 
 interface JobDependenciesModalProps {
-  jobId: string;
   isOpen: boolean;
   onClose: () => void;
+  jobId: string;
+}
+
+interface Dependency {
+  id: string;
+  name: string;
+  status: 'completed' | 'running' | 'failed' | 'scheduled';
+  type: 'blocks' | 'required' | 'optional';
 }
 
 export const JobDependenciesModal: React.FC<JobDependenciesModalProps> = ({
-  jobId,
   isOpen,
-  onClose
+  onClose,
+  jobId
 }) => {
-  const [newDependencyId, setNewDependencyId] = useState('');
-
-  // Mock data - in a real app, this would be fetched from an API
-  const [upstreamDependencies, setUpstreamDependencies] = useState([
-    { id: 'JOB-235', name: 'Data Source Refresh', status: 'Completed' },
-    { id: 'JOB-241', name: 'Index Update', status: 'Completed' }
+  const [dependencies, setDependencies] = useState<Dependency[]>([
+    {
+      id: 'JOB-1001',
+      name: 'Weather Data Collection - Chicago',
+      status: 'completed',
+      type: 'required'
+    },
+    {
+      id: 'JOB-1002', 
+      name: 'Traffic Data Collection - Chicago',
+      status: 'running',
+      type: 'optional'
+    }
   ]);
 
-  const [downstreamDependencies, setDownstreamDependencies] = useState([
-    { id: 'JOB-287', name: 'Data Validation', status: 'Waiting' },
-    { id: 'JOB-290', name: 'Safety Score Calculation', status: 'Waiting' }
+  const [availableJobs] = useState([
+    { id: 'JOB-1003', name: 'Emergency Services Data - Chicago' },
+    { id: 'JOB-1004', name: 'Social Media Analysis - Chicago' },
+    { id: 'JOB-1005', name: 'Public Transit Data - Chicago' }
   ]);
 
-  const getStatusBadge = (status: string) => {
-    switch(status) {
-      case "Completed": return <Badge className="bg-green-500">Completed</Badge>;
-      case "Running": return <Badge className="bg-blue-500">Running</Badge>;
-      case "Waiting": return <Badge className="bg-gray-400">Waiting</Badge>;
-      case "Failed": return <Badge className="bg-red-500">Failed</Badge>;
-      default: return <Badge>{status}</Badge>;
+  const [selectedJob, setSelectedJob] = useState<string>('');
+  const [dependencyType, setDependencyType] = useState<'blocks' | 'required' | 'optional'>('required');
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'completed': return 'bg-green-500';
+      case 'running': return 'bg-blue-500';
+      case 'failed': return 'bg-red-500';
+      case 'scheduled': return 'bg-gray-500';
+      default: return 'bg-gray-500';
+    }
+  };
+
+  const getTypeColor = (type: string) => {
+    switch (type) {
+      case 'blocks': return 'bg-red-100 text-red-800';
+      case 'required': return 'bg-orange-100 text-orange-800';
+      case 'optional': return 'bg-blue-100 text-blue-800';
+      default: return 'bg-gray-100 text-gray-800';
     }
   };
 
   const addDependency = () => {
-    if (!newDependencyId.trim()) {
-      toast({
-        title: "Error",
-        description: "Please enter a valid job ID",
-        variant: "destructive"
-      });
-      return;
-    }
+    if (!selectedJob) return;
     
-    // In a real app, you'd validate this ID against existing jobs
-    const mockNewDependency = { 
-      id: newDependencyId, 
-      name: `Mock Job ${newDependencyId.slice(-3)}`, 
-      status: 'Pending' 
+    const job = availableJobs.find(j => j.id === selectedJob);
+    if (!job) return;
+
+    const newDependency: Dependency = {
+      id: job.id,
+      name: job.name,
+      status: 'scheduled',
+      type: dependencyType
     };
-    
-    setUpstreamDependencies([...upstreamDependencies, mockNewDependency]);
-    setNewDependencyId('');
-    
-    toast({
-      title: "Dependency Added",
-      description: `Job ${newDependencyId} has been added as a dependency`
-    });
+
+    setDependencies([...dependencies, newDependency]);
+    setSelectedJob('');
   };
 
   const removeDependency = (id: string) => {
-    setUpstreamDependencies(upstreamDependencies.filter(dep => dep.id !== id));
-    toast({
-      title: "Dependency Removed",
-      description: `Job ${id} has been removed from dependencies`
-    });
+    setDependencies(dependencies.filter(dep => dep.id !== id));
+  };
+
+  const updateDependencyType = (id: string, type: 'blocks' | 'required' | 'optional') => {
+    setDependencies(dependencies.map(dep => 
+      dep.id === id ? { ...dep, type } : dep
+    ));
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-3xl">
         <DialogHeader>
-          <DialogTitle>Job Dependencies</DialogTitle>
+          <DialogTitle>Job Dependencies - {jobId}</DialogTitle>
           <DialogDescription>
-            Manage upstream and downstream dependencies for job {jobId}
+            Configure job dependencies to control execution order and requirements
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-6">
-          <div>
-            <h3 className="text-lg font-medium mb-2">Upstream Dependencies</h3>
-            <p className="text-sm text-muted-foreground mb-4">
-              Jobs that must complete before this one can start
-            </p>
-            
-            <div className="flex gap-2 mb-4">
-              <div className="flex-grow">
-                <Input 
-                  placeholder="Enter job ID (e.g., JOB-123)" 
-                  value={newDependencyId}
-                  onChange={(e) => setNewDependencyId(e.target.value)}
-                />
-              </div>
-              <Button onClick={addDependency}>
-                <Plus className="h-4 w-4 mr-2" />
-                Add
-              </Button>
-            </div>
-            
-            <div className="border rounded-md overflow-hidden">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Job ID</TableHead>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="w-[100px]">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {upstreamDependencies.length > 0 ? (
-                    upstreamDependencies.map(dep => (
-                      <TableRow key={dep.id}>
-                        <TableCell className="font-mono">{dep.id}</TableCell>
-                        <TableCell>{dep.name}</TableCell>
-                        <TableCell>{getStatusBadge(dep.status)}</TableCell>
-                        <TableCell>
-                          <Button 
-                            variant="ghost" 
-                            size="sm" 
-                            onClick={() => removeDependency(dep.id)}
-                          >
-                            <X className="h-4 w-4" />
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  ) : (
-                    <TableRow>
-                      <TableCell colSpan={4} className="text-center py-4 text-muted-foreground">
-                        No upstream dependencies
-                      </TableCell>
-                    </TableRow>
-                  )}
-                </TableBody>
-              </Table>
-            </div>
-          </div>
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Add New Dependency</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex gap-3">
+                <Select value={selectedJob} onValueChange={setSelectedJob}>
+                  <SelectTrigger className="flex-1">
+                    <SelectValue placeholder="Select a job..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {availableJobs
+                      .filter(job => !dependencies.find(dep => dep.id === job.id))
+                      .map(job => (
+                        <SelectItem key={job.id} value={job.id}>
+                          {job.name}
+                        </SelectItem>
+                      ))}
+                  </SelectContent>
+                </Select>
 
-          <div>
-            <h3 className="text-lg font-medium mb-2">Downstream Dependencies</h3>
-            <p className="text-sm text-muted-foreground mb-4">
-              Jobs that depend on this job's completion
-            </p>
-            
-            <div className="border rounded-md overflow-hidden">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Job ID</TableHead>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Status</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {downstreamDependencies.length > 0 ? (
-                    downstreamDependencies.map(dep => (
-                      <TableRow key={dep.id}>
-                        <TableCell className="font-mono">{dep.id}</TableCell>
-                        <TableCell>{dep.name}</TableCell>
-                        <TableCell>{getStatusBadge(dep.status)}</TableCell>
-                      </TableRow>
-                    ))
-                  ) : (
-                    <TableRow>
-                      <TableCell colSpan={3} className="text-center py-4 text-muted-foreground">
-                        No downstream dependencies
-                      </TableCell>
-                    </TableRow>
-                  )}
-                </TableBody>
-              </Table>
-            </div>
+                <Select value={dependencyType} onValueChange={(value: any) => setDependencyType(value)}>
+                  <SelectTrigger className="w-32">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="required">Required</SelectItem>
+                    <SelectItem value="optional">Optional</SelectItem>
+                    <SelectItem value="blocks">Blocks</SelectItem>
+                  </SelectContent>
+                </Select>
 
-            <div className="mt-4 p-3 bg-muted rounded-md flex items-start gap-3">
-              <AlertCircle className="h-4 w-4 text-yellow-500 mt-0.5" />
-              <div className="text-sm">
-                <p className="font-medium">Impact of Failure</p>
-                <p className="text-muted-foreground mt-1">
-                  If this job fails, 2 downstream jobs will be affected. Consider setting up
-                  failure notifications for dependent job owners.
-                </p>
+                <Button onClick={addDependency} disabled={!selectedJob}>
+                  <Plus className="h-4 w-4" />
+                </Button>
               </div>
-            </div>
-          </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Current Dependencies</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {dependencies.length === 0 ? (
+                <div className="text-center py-6 text-muted-foreground">
+                  No dependencies configured
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {dependencies.map((dep) => (
+                    <div key={dep.id} className="flex items-center gap-3 p-3 border rounded-lg">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2">
+                          <span className="font-medium">{dep.name}</span>
+                          <Badge className={getStatusColor(dep.status)}>
+                            {dep.status}
+                          </Badge>
+                        </div>
+                        <div className="text-sm text-muted-foreground">{dep.id}</div>
+                      </div>
+
+                      <ArrowRight className="h-4 w-4 text-muted-foreground" />
+
+                      <Select 
+                        value={dep.type} 
+                        onValueChange={(value: any) => updateDependencyType(dep.id, value)}
+                      >
+                        <SelectTrigger className="w-32">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="required">Required</SelectItem>
+                          <SelectItem value="optional">Optional</SelectItem>
+                          <SelectItem value="blocks">Blocks</SelectItem>
+                        </SelectContent>
+                      </Select>
+
+                      <Button 
+                        variant="ghost" 
+                        size="sm" 
+                        onClick={() => removeDependency(dep.id)}
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base flex items-center gap-2">
+                <AlertTriangle className="h-4 w-4 text-orange-500" />
+                Dependency Types Explained
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2 text-sm">
+              <div><strong>Required:</strong> Job will not start until dependency completes successfully</div>
+              <div><strong>Optional:</strong> Job will wait for dependency if it's running, but can start if dependency fails</div>
+              <div><strong>Blocks:</strong> This job must complete before the dependency can start</div>
+            </CardContent>
+          </Card>
         </div>
 
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button onClick={onClose}>Save Changes</Button>
+          <Button onClick={onClose}>Save Dependencies</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

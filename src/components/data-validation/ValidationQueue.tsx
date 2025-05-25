@@ -30,6 +30,8 @@ interface ValidationQueueProps {
   onSelectItem: (item: ValidationItem) => void;
   onStatusChange: (itemId: string, status: ValidationItem['status']) => void;
   onAssign: (itemId: string, assignee: string) => void;
+  selectedItems?: ValidationItem[];
+  onSelectionChange?: (items: ValidationItem[]) => void;
 }
 
 export const ValidationQueue: React.FC<ValidationQueueProps> = ({
@@ -37,10 +39,10 @@ export const ValidationQueue: React.FC<ValidationQueueProps> = ({
   searchQuery,
   onSelectItem,
   onStatusChange,
-  onAssign
+  onAssign,
+  selectedItems = [],
+  onSelectionChange
 }) => {
-  const [selectedItems, setSelectedItems] = useState<string[]>([]);
-  
   // Filter items based on search query
   const filteredItems = items.filter(item => 
     !searchQuery || 
@@ -52,18 +54,22 @@ export const ValidationQueue: React.FC<ValidationQueueProps> = ({
   );
   
   const handleSelectAll = (checked: boolean) => {
-    if (checked) {
-      setSelectedItems(filteredItems.map(item => item.id));
-    } else {
-      setSelectedItems([]);
+    if (onSelectionChange) {
+      if (checked) {
+        onSelectionChange(filteredItems);
+      } else {
+        onSelectionChange([]);
+      }
     }
   };
   
-  const handleSelectItem = (itemId: string, checked: boolean) => {
-    if (checked) {
-      setSelectedItems(prev => [...prev, itemId]);
-    } else {
-      setSelectedItems(prev => prev.filter(id => id !== itemId));
+  const handleSelectItem = (item: ValidationItem, checked: boolean) => {
+    if (onSelectionChange) {
+      if (checked) {
+        onSelectionChange([...selectedItems, item]);
+      } else {
+        onSelectionChange(selectedItems.filter(selectedItem => selectedItem.id !== item.id));
+      }
     }
   };
   
@@ -119,6 +125,9 @@ export const ValidationQueue: React.FC<ValidationQueueProps> = ({
       </div>
     );
   };
+
+  const isAllSelected = selectedItems.length === filteredItems.length && filteredItems.length > 0;
+  const isIndeterminate = selectedItems.length > 0 && selectedItems.length < filteredItems.length;
   
   return (
     <div className="h-full flex flex-col">
@@ -128,8 +137,9 @@ export const ValidationQueue: React.FC<ValidationQueueProps> = ({
             <TableRow>
               <TableHead className="w-[40px]">
                 <Checkbox 
-                  checked={selectedItems.length === filteredItems.length && filteredItems.length > 0}
+                  checked={isAllSelected}
                   onCheckedChange={handleSelectAll}
+                  className={isIndeterminate ? "data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground [&>svg]:opacity-50" : ""}
                 />
               </TableHead>
               <TableHead className="w-[40px]">Severity</TableHead>
@@ -154,8 +164,8 @@ export const ValidationQueue: React.FC<ValidationQueueProps> = ({
                 >
                   <TableCell onClick={(e) => e.stopPropagation()} className="p-2">
                     <Checkbox 
-                      checked={selectedItems.includes(item.id)}
-                      onCheckedChange={(checked) => handleSelectItem(item.id, !!checked)}
+                      checked={selectedItems.some(selectedItem => selectedItem.id === item.id)}
+                      onCheckedChange={(checked) => handleSelectItem(item, !!checked)}
                     />
                   </TableCell>
                   <TableCell className="p-2">
@@ -216,7 +226,7 @@ export const ValidationQueue: React.FC<ValidationQueueProps> = ({
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={10} className="h-32 text-center">
+                <TableCell colSpan={11} className="h-32 text-center">
                   No validation items match your criteria
                 </TableCell>
               </TableRow>
