@@ -1,228 +1,186 @@
+
 import React, { useState } from 'react';
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { 
-  Search, 
-  Plus, 
-  Download, 
-  RefreshCw, 
-  Table, 
-  BarChart3, 
-  Map,
-  Filter,
-  Play,
-  Calculator,
-  Edit,
-  MapPin,
-  Clock
-} from "lucide-react";
 import { DataExplorerHeader } from './DataExplorerHeader';
 import { QueryBuilder } from './QueryBuilder';
-import { FilterPanel } from './FilterPanel';
 import { DataTable } from './DataTable';
 import { DataChart } from './DataChart';
 import { DataMap } from './DataMap';
+import { FilterPanel } from './FilterPanel';
 import { SavedViewsPanel } from './SavedViewsPanel';
-import { AdvancedAnalysisModal } from './AdvancedAnalysisModal';
-import { BulkDataEditModal } from './BulkDataEditModal';
 import { AdvancedAnalyticsPanel } from './AdvancedAnalyticsPanel';
 import { GeospatialAnalysisModal } from './GeospatialAnalysisModal';
 import { ScheduledExportsModal } from './ScheduledExportsModal';
+import { BulkDataEditModal } from './BulkDataEditModal';
+import { AdvancedAnalysisModal } from './AdvancedAnalysisModal';
 import { useDataExplorer } from './DataExplorerLogic';
 
-export const DataExplorer: React.FC = () => {
+export const DataExplorer = () => {
   const {
-    view,
-    setView,
-    showFilterPanel,
-    setShowFilterPanel,
-    showSavedViews,
-    setShowSavedViews,
-    queryConfig,
-    updateQueryConfig,
     data,
     loading,
-    executeQuery,
+    currentView,
+    setCurrentView,
+    query,
+    updateQuery,
     exportData,
-    saveView
+    savedViews,
+    saveCurrentView,
+    loadView
   } = useDataExplorer();
 
-  const [selectedRows, setSelectedRows] = useState<string[]>([]);
-  const [showAnalysisModal, setShowAnalysisModal] = useState(false);
-  const [showBulkEditModal, setShowBulkEditModal] = useState(false);
-  
-  // New modal states for advanced features
+  const [showFilters, setShowFilters] = useState(false);
+  const [showSavedViews, setShowSavedViews] = useState(false);
   const [showAdvancedAnalytics, setShowAdvancedAnalytics] = useState(false);
   const [showGeospatialAnalysis, setShowGeospatialAnalysis] = useState(false);
   const [showScheduledExports, setShowScheduledExports] = useState(false);
+  const [showBulkEdit, setShowBulkEdit] = useState(false);
+  const [showAdvancedAnalysis, setShowAdvancedAnalysis] = useState(false);
+  const [selectedDataPoints, setSelectedDataPoints] = useState<any[]>([]);
 
-  const selectedData = data.filter(d => selectedRows.includes(d.id));
+  const handleDataPointSelect = (dataPoints: any[]) => {
+    setSelectedDataPoints(dataPoints);
+  };
+
+  const handleAdvancedAnalysis = (analysisType: string) => {
+    console.log('Running advanced analysis:', analysisType);
+    setShowAdvancedAnalysis(true);
+  };
+
+  const handleGeospatialAnalysis = () => {
+    setShowGeospatialAnalysis(true);
+  };
+
+  const handleScheduleExport = () => {
+    setShowScheduledExports(true);
+  };
+
+  const handleBulkEdit = () => {
+    if (selectedDataPoints.length === 0) {
+      alert('Please select data points to edit');
+      return;
+    }
+    setShowBulkEdit(true);
+  };
+
+  const renderDataView = () => {
+    switch (currentView) {
+      case 'table':
+        return (
+          <DataTable
+            data={data}
+            loading={loading}
+            onDataPointSelect={handleDataPointSelect}
+          />
+        );
+      case 'chart':
+        return (
+          <DataChart
+            data={data}
+            loading={loading}
+            query={query}
+          />
+        );
+      case 'map':
+        return (
+          <DataMap
+            data={data}
+            loading={loading}
+          />
+        );
+      default:
+        return (
+          <DataTable
+            data={data}
+            loading={loading}
+            onDataPointSelect={handleDataPointSelect}
+          />
+        );
+    }
+  };
 
   return (
-    <div className="h-full flex flex-col">
-      <DataExplorerHeader 
-        onRefresh={executeQuery}
+    <div className="h-full flex flex-col space-y-6">
+      <DataExplorerHeader
+        currentView={currentView}
+        onViewChange={setCurrentView}
         onExport={exportData}
-        onSaveView={saveView}
-        lastUpdated="2 minutes ago"
+        onSaveView={() => setShowSavedViews(true)}
+        onShowFilters={() => setShowFilters(true)}
+        onAdvancedAnalysis={handleAdvancedAnalysis}
+        onGeospatialAnalysis={handleGeospatialAnalysis}
+        onScheduleExport={handleScheduleExport}
+        onBulkEdit={handleBulkEdit}
+        selectedCount={selectedDataPoints.length}
       />
-      
-      <div className="p-6 border-b">
-        <QueryBuilder 
-          config={queryConfig}
-          onConfigChange={updateQueryConfig}
-          onExecute={executeQuery}
-          loading={loading}
-        />
-      </div>
-      
-      <div className="flex flex-1 overflow-hidden">
-        {showFilterPanel && (
-          <FilterPanel 
-            className="w-80 border-r"
-            onClose={() => setShowFilterPanel(false)}
-          />
-        )}
-        
-        <div className="flex-1 overflow-hidden">
-          <Tabs value={view} onValueChange={(v) => setView(v as 'table' | 'chart' | 'map')}>
-            <div className="px-4 py-2 border-b flex justify-between items-center">
-              <TabsList>
-                <TabsTrigger value="table">
-                  <Table className="h-4 w-4 mr-2" />
-                  Table View
-                </TabsTrigger>
-                <TabsTrigger value="chart">
-                  <BarChart3 className="h-4 w-4 mr-2" />
-                  Chart View
-                </TabsTrigger>
-                <TabsTrigger value="map">
-                  <Map className="h-4 w-4 mr-2" />
-                  Map View
-                </TabsTrigger>
-              </TabsList>
-              
-              <div className="flex items-center space-x-2">
-                {selectedRows.length > 0 && (
-                  <>
-                    <Badge variant="secondary">{selectedRows.length} selected</Badge>
-                    <Button 
-                      variant="outline" 
-                      size="sm"
-                      onClick={() => setShowBulkEditModal(true)}
-                    >
-                      <Edit className="h-4 w-4 mr-2" />
-                      Bulk Edit
-                    </Button>
-                  </>
-                )}
-                
-                {/* Advanced Analysis Tools */}
-                <Button 
-                  variant="outline" 
-                  size="sm"
-                  onClick={() => setShowAdvancedAnalytics(true)}
-                  disabled={data.length === 0}
-                >
-                  <Calculator className="h-4 w-4 mr-2" />
-                  Advanced Analytics
-                </Button>
-                
-                <Button 
-                  variant="outline" 
-                  size="sm"
-                  onClick={() => setShowGeospatialAnalysis(true)}
-                  disabled={data.length === 0}
-                >
-                  <MapPin className="h-4 w-4 mr-2" />
-                  Geospatial Analysis
-                </Button>
-                
-                <Button 
-                  variant="outline" 
-                  size="sm"
-                  onClick={() => setShowScheduledExports(true)}
-                >
-                  <Clock className="h-4 w-4 mr-2" />
-                  Scheduled Exports
-                </Button>
-                
-                <Button 
-                  variant="outline" 
-                  size="sm"
-                  onClick={() => setShowFilterPanel(!showFilterPanel)}
-                >
-                  <Filter className="h-4 w-4 mr-2" />
-                  {showFilterPanel ? 'Hide Filters' : 'Show Filters'}
-                </Button>
-                <Button 
-                  variant="outline" 
-                  size="sm"
-                  onClick={() => setShowSavedViews(!showSavedViews)}
-                >
-                  Saved Views
-                </Button>
-              </div>
-            </div>
+
+      <div className="flex gap-6 flex-1">
+        <div className="flex-1">
+          <div className="space-y-4">
+            <QueryBuilder
+              query={query}
+              onQueryChange={updateQuery}
+            />
             
-            <TabsContent value="table" className="flex-1 p-0">
-              <DataTable 
-                data={data} 
-                loading={loading}
-                selectedRows={selectedRows}
-                onRowSelectionChange={setSelectedRows}
-              />
-            </TabsContent>
-            
-            <TabsContent value="chart" className="flex-1 p-0">
-              <DataChart data={data} loading={loading} />
-            </TabsContent>
-            
-            <TabsContent value="map" className="flex-1 p-0">
-              <DataMap data={data} loading={loading} />
-            </TabsContent>
-          </Tabs>
+            {renderDataView()}
+          </div>
         </div>
-        
+
+        {showFilters && (
+          <div className="w-80">
+            <FilterPanel
+              onClose={() => setShowFilters(false)}
+              onFiltersChange={(filters) => {
+                updateQuery({ ...query, filters });
+              }}
+            />
+          </div>
+        )}
+
         {showSavedViews && (
-          <SavedViewsPanel 
-            className="w-64 border-l"
-            onClose={() => setShowSavedViews(false)}
-          />
+          <div className="w-80">
+            <SavedViewsPanel
+              views={savedViews}
+              onClose={() => setShowSavedViews(false)}
+              onLoadView={loadView}
+              onSaveView={saveCurrentView}
+            />
+          </div>
         )}
       </div>
 
-      {/* Existing Modals */}
-      <AdvancedAnalysisModal
-        open={showAnalysisModal}
-        onOpenChange={setShowAnalysisModal}
-        data={data}
-      />
-
-      <BulkDataEditModal
-        open={showBulkEditModal}
-        onOpenChange={setShowBulkEditModal}
-        selectedRecords={selectedData}
-      />
-
-      {/* New Advanced Feature Modals */}
       <AdvancedAnalyticsPanel
-        open={showAdvancedAnalytics}
-        onOpenChange={setShowAdvancedAnalytics}
+        isOpen={showAdvancedAnalytics}
+        onClose={() => setShowAdvancedAnalytics(false)}
         data={data}
       />
 
       <GeospatialAnalysisModal
-        open={showGeospatialAnalysis}
-        onOpenChange={setShowGeospatialAnalysis}
+        isOpen={showGeospatialAnalysis}
+        onClose={() => setShowGeospatialAnalysis(false)}
         data={data}
       />
 
       <ScheduledExportsModal
-        open={showScheduledExports}
-        onOpenChange={setShowScheduledExports}
+        isOpen={showScheduledExports}
+        onClose={() => setShowScheduledExports(false)}
+        currentQuery={query}
+      />
+
+      <BulkDataEditModal
+        isOpen={showBulkEdit}
+        onClose={() => setShowBulkEdit(false)}
+        selectedData={selectedDataPoints}
+        onDataUpdated={(updatedData) => {
+          console.log('Data updated:', updatedData);
+          setShowBulkEdit(false);
+          setSelectedDataPoints([]);
+        }}
+      />
+
+      <AdvancedAnalysisModal
+        isOpen={showAdvancedAnalysis}
+        onClose={() => setShowAdvancedAnalysis(false)}
+        data={selectedDataPoints.length > 0 ? selectedDataPoints : data}
       />
     </div>
   );

@@ -71,7 +71,7 @@ export const MetricList: React.FC<MetricListProps> = ({
             <TableHead>Metric</TableHead>
             <TableHead>Category</TableHead>
             <TableHead>Status</TableHead>
-            <TableHead>Data Sources</TableHead>
+            <TableHead>Sources</TableHead>
             <TableHead>Confidence</TableHead>
             <TableHead>Cities</TableHead>
             <TableHead>Updated</TableHead>
@@ -103,7 +103,7 @@ export const MetricList: React.FC<MetricListProps> = ({
                   {metric.status}
                 </Badge>
               </TableCell>
-              <TableCell>{metric.dataSources.length}</TableCell>
+              <TableCell>{metric.sources?.length || 0}</TableCell>
               <TableCell>
                 <div className="flex items-center space-x-2">
                   <div className="w-16 bg-gray-200 rounded-full h-2">

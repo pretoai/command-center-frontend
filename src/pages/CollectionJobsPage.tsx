@@ -69,7 +69,7 @@ const CollectionJobsPage = () => {
 
         {/* Modals */}
         <CreateJobModal
-          isOpen={showCreateJob}
+          open={showCreateJob}
           onClose={() => setShowCreateJob(false)}
           onJobCreated={(job) => {
             console.log('Job created:', job);
@@ -86,7 +86,7 @@ const CollectionJobsPage = () => {
           isOpen={showBatchOperations}
           onClose={() => setShowBatchOperations(false)}
           selectedJobs={[]}
-          onOperationComplete={() => setShowBatchOperations(false)}
+          onComplete={() => setShowBatchOperations(false)}
         />
 
         {selectedJobId && (
