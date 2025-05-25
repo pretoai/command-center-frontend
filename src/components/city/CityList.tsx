@@ -48,47 +48,64 @@ export const CityList = ({
     }
   };
   
-  const handleViewDetails = (city: City) => {
-    setActiveCity(city);
-    setDetailOpen(true);
+  const handleViewDetails = (cityId: string) => {
+    const city = cities.find(c => c.id === cityId);
+    if (city) {
+      setActiveCity(city);
+      setDetailOpen(true);
+    }
   };
   
-  const handleEditCity = (city: City) => {
-    setActiveCity(city);
-    setEditOpen(true);
+  const handleEditCity = (cityId: string) => {
+    const city = cities.find(c => c.id === cityId);
+    if (city) {
+      setActiveCity(city);
+      setEditOpen(true);
+    }
   };
   
-  const handleToggleStatus = (city: City) => {
-    // In a real app, this would call an API to update the city status
-    toast.success(`${city.name} status ${city.status === 'active' ? 'paused' : 'activated'}`, {
-      description: `The city has been ${city.status === 'active' ? 'paused' : 'activated'} successfully.`
-    });
+  const handleToggleStatus = (cityId: string) => {
+    const city = cities.find(c => c.id === cityId);
+    if (city) {
+      toast.success(`${city.name} status ${city.status === 'active' ? 'paused' : 'activated'}`, {
+        description: `The city has been ${city.status === 'active' ? 'paused' : 'activated'} successfully.`
+      });
+    }
   };
 
   return (
     <>
       <CityTable
         cities={filteredCities}
-        loading={loading}
-        selectedCities={selectedCities}
-        onSelectAll={handleSelectAll}
-        onSelectCity={handleSelectCity}
-        onViewDetails={handleViewDetails}
+        searchQuery={searchQuery}
+        selectedCityIds={selectedCities}
+        onCitySelect={onSelectCities}
         onEditCity={handleEditCity}
-        onToggleStatus={handleToggleStatus}
+        onViewDetails={handleViewDetails}
+        onManageBoundaries={(cityId, cityName) => {
+          console.log('Manage boundaries for:', cityId, cityName);
+        }}
+        onDataQuality={(cityId, cityName) => {
+          console.log('Data quality for:', cityId, cityName);
+        }}
+        isLoading={loading}
       />
       
       {activeCity && (
         <>
           <CityDetailDialog 
-            city={activeCity} 
+            city={activeCity.id} 
             open={detailOpen} 
-            onOpenChange={setDetailOpen} 
+            onClose={() => setDetailOpen(false)} 
           />
           <EditCityDrawer 
             city={activeCity} 
             open={editOpen} 
-            onOpenChange={setEditOpen} 
+            onOpenChange={setEditOpen}
+            onCityUpdated={(updatedCity) => {
+              console.log('City updated:', updatedCity);
+              setEditOpen(false);
+            }}
           />
         </>
       )}

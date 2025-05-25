@@ -63,6 +63,8 @@ const CityManagementPage = () => {
   const activeCities = cities?.filter(city => city.status === 'active').length || 0;
   const totalCities = cities?.length || 0;
 
+  const editingCityData = editingCity ? cities?.find(city => city.id === editingCity) || null : null;
+
   return (
     <DashboardLayout>
       <div className="container p-6 mx-auto space-y-6">
@@ -110,6 +112,7 @@ const CityManagementPage = () => {
                   console.log('Bulk action:', action);
                   setSelectedCityIds([]);
                 }}
+                onClear={() => setSelectedCityIds([])}
               />
             )}
           </div>
@@ -159,7 +162,7 @@ const CityManagementPage = () => {
         {/* Modals and Drawers */}
         <CityFilterDrawer
           open={isFilterOpen}
-          onClose={() => setIsFilterOpen(false)}
+          onOpenChange={setIsFilterOpen}
           onApplyFilters={(filters) => {
             console.log('Applied filters:', filters);
             setIsFilterOpen(false);
@@ -168,18 +171,20 @@ const CityManagementPage = () => {
 
         <AddCityDialog
           open={isAddDialogOpen}
-          onClose={() => setIsAddDialogOpen(false)}
+          onOpenChange={setIsAddDialogOpen}
           onCityAdded={(city) => {
             console.log('City added:', city);
             setIsAddDialogOpen(false);
           }}
         />
 
-        {editingCity && (
+        {editingCityData && (
           <EditCityDrawer
-            city={editingCity}
+            city={editingCityData}
             open={!!editingCity}
-            onClose={() => setEditingCity(null)}
+            onOpenChange={(open) => {
+              if (!open) setEditingCity(null);
+            }}
             onCityUpdated={(city) => {
               console.log('City updated:', city);
               setEditingCity(null);

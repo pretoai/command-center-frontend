@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import {
   Sheet,
@@ -22,26 +23,55 @@ import { City } from "@/types/city";
 import { toast } from "sonner";
 
 interface EditCityDrawerProps {
-  city: City;
+  city: City | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onCityUpdated?: (city: City) => void;
 }
 
-export const EditCityDrawer = ({ city, open, onOpenChange }: EditCityDrawerProps) => {
-  const [name, setName] = useState(city.name);
-  const [country, setCountry] = useState(city.country);
-  const [region, setRegion] = useState(city.region);
-  const [status, setStatus] = useState<"active" | "inSetup" | "paused">(city.status);
-  const [priority, setPriority] = useState<"high" | "medium" | "low">(city.priority);
-  const [description, setDescription] = useState(city.description || "");
+export const EditCityDrawer = ({ city, open, onOpenChange, onCityUpdated }: EditCityDrawerProps) => {
+  const [name, setName] = useState(city?.name || '');
+  const [country, setCountry] = useState(city?.country || '');
+  const [region, setRegion] = useState(city?.region || '');
+  const [status, setStatus] = useState<"active" | "inSetup" | "paused">(city?.status || 'active');
+  const [priority, setPriority] = useState<"high" | "medium" | "low">(city?.priority || 'medium');
+  const [description, setDescription] = useState(city?.description || "");
+  
+  React.useEffect(() => {
+    if (city) {
+      setName(city.name);
+      setCountry(city.country);
+      setRegion(city.region);
+      setStatus(city.status);
+      setPriority(city.priority);
+      setDescription(city.description || "");
+    }
+  }, [city]);
   
   const handleSave = () => {
-    // In a real app, this would call an API to update the city
+    if (!city) return;
+    
+    const updatedCity: City = {
+      ...city,
+      name,
+      country,
+      region,
+      status,
+      priority,
+      description,
+    };
+    
+    if (onCityUpdated) {
+      onCityUpdated(updatedCity);
+    }
+    
     toast.success("City updated", {
       description: `${name} has been updated successfully.`
     });
     onOpenChange(false);
   };
+  
+  if (!city) return null;
   
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
