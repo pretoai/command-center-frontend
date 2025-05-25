@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -37,7 +36,7 @@ export const CityList = ({
       region: 'California',
       priority: 'high',
       status: 'active',
-      dataCompleteness: 85,
+      completeness: 85,
       activeMetrics: 12,
       lastUpdated: '2024-05-15T10:30:00Z',
       population: 875000,
@@ -50,7 +49,7 @@ export const CityList = ({
       region: 'England',
       priority: 'high',
       status: 'active',
-      dataCompleteness: 92,
+      completeness: 92,
       activeMetrics: 15,
       lastUpdated: '2024-05-15T14:45:00Z',
       population: 9000000,
@@ -63,7 +62,7 @@ export const CityList = ({
       region: 'Ontario',
       priority: 'medium',
       status: 'active',
-      dataCompleteness: 78,
+      completeness: 78,
       activeMetrics: 10,
       lastUpdated: '2024-05-15T12:20:00Z',
       population: 2930000,
@@ -71,11 +70,15 @@ export const CityList = ({
     }
   ];
 
+  // ... keep existing code (filteredCities filter function)
+
   const filteredCities = cities.filter(city =>
     city.name.toLowerCase().includes(localSearchQuery.toLowerCase()) ||
     city.country.toLowerCase().includes(localSearchQuery.toLowerCase()) ||
     city.region.toLowerCase().includes(localSearchQuery.toLowerCase())
   );
+
+  // ... keep existing code (getStatusColor and getPriorityColor functions)
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -173,7 +176,7 @@ export const CityList = ({
 
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Data Complete</span>
-                <span className="text-sm font-medium">{city.dataCompleteness}%</span>
+                <span className="text-sm font-medium">{city.completeness}%</span>
               </div>
 
               <div className="flex items-center justify-between">
@@ -185,7 +188,7 @@ export const CityList = ({
                 <span className="text-sm text-muted-foreground">Population</span>
                 <span className="text-sm font-medium flex items-center">
                   <Users className="h-3 w-3 mr-1" />
-                  {city.population?.toLocaleString()}
+                  {city.population?.toLocaleString() || 'N/A'}
                 </span>
               </div>
 
