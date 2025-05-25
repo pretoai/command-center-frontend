@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,7 +14,9 @@ import {
   Filter,
   Play,
   Calculator,
-  Edit
+  Edit,
+  MapPin,
+  Clock
 } from "lucide-react";
 import { DataExplorerHeader } from './DataExplorerHeader';
 import { QueryBuilder } from './QueryBuilder';
@@ -26,6 +27,9 @@ import { DataMap } from './DataMap';
 import { SavedViewsPanel } from './SavedViewsPanel';
 import { AdvancedAnalysisModal } from './AdvancedAnalysisModal';
 import { BulkDataEditModal } from './BulkDataEditModal';
+import { AdvancedAnalyticsPanel } from './AdvancedAnalyticsPanel';
+import { GeospatialAnalysisModal } from './GeospatialAnalysisModal';
+import { ScheduledExportsModal } from './ScheduledExportsModal';
 import { useDataExplorer } from './DataExplorerLogic';
 
 export const DataExplorer: React.FC = () => {
@@ -48,6 +52,11 @@ export const DataExplorer: React.FC = () => {
   const [selectedRows, setSelectedRows] = useState<string[]>([]);
   const [showAnalysisModal, setShowAnalysisModal] = useState(false);
   const [showBulkEditModal, setShowBulkEditModal] = useState(false);
+  
+  // New modal states for advanced features
+  const [showAdvancedAnalytics, setShowAdvancedAnalytics] = useState(false);
+  const [showGeospatialAnalysis, setShowGeospatialAnalysis] = useState(false);
+  const [showScheduledExports, setShowScheduledExports] = useState(false);
 
   const selectedData = data.filter(d => selectedRows.includes(d.id));
 
@@ -109,15 +118,37 @@ export const DataExplorer: React.FC = () => {
                     </Button>
                   </>
                 )}
+                
+                {/* Advanced Analysis Tools */}
                 <Button 
                   variant="outline" 
                   size="sm"
-                  onClick={() => setShowAnalysisModal(true)}
+                  onClick={() => setShowAdvancedAnalytics(true)}
                   disabled={data.length === 0}
                 >
                   <Calculator className="h-4 w-4 mr-2" />
-                  Advanced Analysis
+                  Advanced Analytics
                 </Button>
+                
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => setShowGeospatialAnalysis(true)}
+                  disabled={data.length === 0}
+                >
+                  <MapPin className="h-4 w-4 mr-2" />
+                  Geospatial Analysis
+                </Button>
+                
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => setShowScheduledExports(true)}
+                >
+                  <Clock className="h-4 w-4 mr-2" />
+                  Scheduled Exports
+                </Button>
+                
                 <Button 
                   variant="outline" 
                   size="sm"
@@ -163,6 +194,7 @@ export const DataExplorer: React.FC = () => {
         )}
       </div>
 
+      {/* Existing Modals */}
       <AdvancedAnalysisModal
         open={showAnalysisModal}
         onOpenChange={setShowAnalysisModal}
@@ -173,6 +205,24 @@ export const DataExplorer: React.FC = () => {
         open={showBulkEditModal}
         onOpenChange={setShowBulkEditModal}
         selectedRecords={selectedData}
+      />
+
+      {/* New Advanced Feature Modals */}
+      <AdvancedAnalyticsPanel
+        open={showAdvancedAnalytics}
+        onOpenChange={setShowAdvancedAnalytics}
+        data={data}
+      />
+
+      <GeospatialAnalysisModal
+        open={showGeospatialAnalysis}
+        onOpenChange={setShowGeospatialAnalysis}
+        data={data}
+      />
+
+      <ScheduledExportsModal
+        open={showScheduledExports}
+        onOpenChange={setShowScheduledExports}
       />
     </div>
   );

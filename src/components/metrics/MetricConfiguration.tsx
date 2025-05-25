@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { MetricHeader } from './MetricHeader';
 import { MetricList } from './MetricList';
@@ -12,6 +11,9 @@ import { MetricDetailView } from './MetricDetailView';
 import { MetricTestingInterface } from './MetricTestingInterface';
 import { ExportMetricModal } from './ExportMetricModal';
 import { BatchActionsModal } from './BatchActionsModal';
+import { AlgorithmConfigurationModal } from './AlgorithmConfigurationModal';
+import { MetricVersionComparison } from './MetricVersionComparison';
+import { MetricDependencyAnalysis } from './MetricDependencyAnalysis';
 import { useMetricConfiguration } from './MetricConfigurationLogic';
 import { toast } from "sonner";
 
@@ -52,6 +54,30 @@ export const MetricConfiguration: React.FC = () => {
     handleSelectAllMetrics,
     handleBatchAction
   } = useMetricConfiguration();
+
+  // New modal states for advanced features
+  const [algorithmConfigOpen, setAlgorithmConfigOpen] = React.useState(false);
+  const [versionComparisonOpen, setVersionComparisonOpen] = React.useState(false);
+  const [dependencyAnalysisOpen, setDependencyAnalysisOpen] = React.useState(false);
+  const [selectedMetricForAdvanced, setSelectedMetricForAdvanced] = React.useState<string | null>(null);
+
+  const handleAdvancedFeature = (feature: string, metricId: string) => {
+    setSelectedMetricForAdvanced(metricId);
+    switch (feature) {
+      case 'algorithm':
+        setAlgorithmConfigOpen(true);
+        break;
+      case 'versions':
+        setVersionComparisonOpen(true);
+        break;
+      case 'dependencies':
+        setDependencyAnalysisOpen(true);
+        break;
+    }
+  };
+
+  const selectedMetric = selectedMetricForAdvanced ? 
+    metrics.find(m => m.id === selectedMetricForAdvanced) : null;
 
   return (
     <div className="h-full flex flex-col">
@@ -94,6 +120,7 @@ export const MetricConfiguration: React.FC = () => {
               onViewDetails={(metric) => setDetailViewMetric(metric)}
               onEditMetric={(metric) => setEditMetricDrawer(metric)}
               onTestMetric={(metric) => setTestingMetric(metric)}
+              onAdvancedFeature={handleAdvancedFeature}
               selectedIds={selectedMetricIds}
               onSelectMetric={handleMetricSelection}
               onSelectAll={handleSelectAllMetrics}
@@ -106,6 +133,7 @@ export const MetricConfiguration: React.FC = () => {
               onViewDetails={(metric) => setDetailViewMetric(metric)}
               onEditMetric={(metric) => setEditMetricDrawer(metric)}
               onTestMetric={(metric) => setTestingMetric(metric)}
+              onAdvancedFeature={handleAdvancedFeature}
             />
           </TabsContent>
         </Tabs>
@@ -160,6 +188,32 @@ export const MetricConfiguration: React.FC = () => {
         onOpenChange={setBatchActionsOpen}
         onBatchAction={handleBatchAction}
       />
+
+      {/* New Advanced Feature Modals */}
+      {selectedMetric && (
+        <>
+          <AlgorithmConfigurationModal
+            open={algorithmConfigOpen}
+            onOpenChange={setAlgorithmConfigOpen}
+            metricId={selectedMetric.id}
+            metricName={selectedMetric.name}
+          />
+
+          <MetricVersionComparison
+            open={versionComparisonOpen}
+            onOpenChange={setVersionComparisonOpen}
+            metricId={selectedMetric.id}
+            metricName={selectedMetric.name}
+          />
+
+          <MetricDependencyAnalysis
+            open={dependencyAnalysisOpen}
+            onOpenChange={setDependencyAnalysisOpen}
+            metricId={selectedMetric.id}
+            metricName={selectedMetric.name}
+          />
+        </>
+      )}
     </div>
   );
 };

@@ -125,8 +125,8 @@ export const CityTable: React.FC<CityTableProps> = ({
               <TableCell>{getPriorityBadge(city.priority)}</TableCell>
               <TableCell>
                 <div className="space-y-1">
-                  <Progress value={city.dataCompleteness} className="h-2" />
-                  <div className="text-xs text-muted-foreground">{city.dataCompleteness}%</div>
+                  <Progress value={city.completeness} className="h-2" />
+                  <div className="text-xs text-muted-foreground">{city.completeness}%</div>
                 </div>
               </TableCell>
               <TableCell>

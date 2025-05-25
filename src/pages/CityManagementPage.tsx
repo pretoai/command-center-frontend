@@ -38,7 +38,7 @@ const CityManagementPage = () => {
   const [boundaryCity, setBoundaryCity] = useState<{ id: string; name: string } | null>(null);
   const [qualityCity, setQualityCity] = useState<{ id: string; name: string } | null>(null);
   
-  const { cities, isLoading } = useCityData();
+  const { cities, loading } = useCityData();
 
   const handleCitySelect = (cityIds: string[]) => {
     setSelectedCityIds(cityIds);
@@ -105,7 +105,7 @@ const CityManagementPage = () => {
             </Button>
             {selectedCityIds.length > 0 && (
               <BulkActionsMenu 
-                selectedCityIds={selectedCityIds}
+                selectedCities={selectedCityIds}
                 onAction={(action) => {
                   console.log('Bulk action:', action);
                   setSelectedCityIds([]);
@@ -146,19 +146,19 @@ const CityManagementPage = () => {
               onViewDetails={handleViewDetails}
               onManageBoundaries={handleManageBoundaries}
               onDataQuality={handleDataQuality}
-              isLoading={isLoading}
+              isLoading={loading}
             />
           ) : (
             <CityMap
               cities={cities || []}
-              onCitySelect={(city) => setDetailCity(city.id)}
+              onCityClick={(city) => setDetailCity(city.id)}
             />
           )}
         </div>
 
         {/* Modals and Drawers */}
         <CityFilterDrawer
-          isOpen={isFilterOpen}
+          open={isFilterOpen}
           onClose={() => setIsFilterOpen(false)}
           onApplyFilters={(filters) => {
             console.log('Applied filters:', filters);
@@ -167,7 +167,7 @@ const CityManagementPage = () => {
         />
 
         <AddCityDialog
-          isOpen={isAddDialogOpen}
+          open={isAddDialogOpen}
           onClose={() => setIsAddDialogOpen(false)}
           onCityAdded={(city) => {
             console.log('City added:', city);
@@ -177,8 +177,8 @@ const CityManagementPage = () => {
 
         {editingCity && (
           <EditCityDrawer
-            cityId={editingCity}
-            isOpen={!!editingCity}
+            city={editingCity}
+            open={!!editingCity}
             onClose={() => setEditingCity(null)}
             onCityUpdated={(city) => {
               console.log('City updated:', city);
@@ -189,8 +189,8 @@ const CityManagementPage = () => {
 
         {detailCity && (
           <CityDetailDialog
-            cityId={detailCity}
-            isOpen={!!detailCity}
+            city={detailCity}
+            open={!!detailCity}
             onClose={() => setDetailCity(null)}
           />
         )}
