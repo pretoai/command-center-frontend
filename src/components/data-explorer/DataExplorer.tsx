@@ -18,18 +18,19 @@ export const DataExplorer = () => {
   const {
     data,
     loading,
-    currentView,
-    setCurrentView,
+    view,
+    setView,
+    showFilterPanel,
+    setShowFilterPanel,
+    showSavedViews,
+    setShowSavedViews,
     query,
     updateQuery,
     exportData,
-    savedViews,
-    saveCurrentView,
+    saveView,
     loadView
   } = useDataExplorer();
 
-  const [showFilters, setShowFilters] = useState(false);
-  const [showSavedViews, setShowSavedViews] = useState(false);
   const [showAdvancedAnalytics, setShowAdvancedAnalytics] = useState(false);
   const [showGeospatialAnalysis, setShowGeospatialAnalysis] = useState(false);
   const [showScheduledExports, setShowScheduledExports] = useState(false);
@@ -63,13 +64,12 @@ export const DataExplorer = () => {
   };
 
   const renderDataView = () => {
-    switch (currentView) {
+    switch (view) {
       case 'table':
         return (
           <DataTable
             data={data}
             loading={loading}
-            onDataPointSelect={handleDataPointSelect}
           />
         );
       case 'chart':
@@ -77,7 +77,6 @@ export const DataExplorer = () => {
           <DataChart
             data={data}
             loading={loading}
-            query={query}
           />
         );
       case 'map':
@@ -92,7 +91,6 @@ export const DataExplorer = () => {
           <DataTable
             data={data}
             loading={loading}
-            onDataPointSelect={handleDataPointSelect}
           />
         );
     }
@@ -101,11 +99,11 @@ export const DataExplorer = () => {
   return (
     <div className="h-full flex flex-col space-y-6">
       <DataExplorerHeader
-        currentView={currentView}
-        onViewChange={setCurrentView}
+        view={view}
+        onViewChange={setView}
         onExport={exportData}
         onSaveView={() => setShowSavedViews(true)}
-        onShowFilters={() => setShowFilters(true)}
+        onShowFilters={() => setShowFilterPanel(true)}
         onAdvancedAnalysis={handleAdvancedAnalysis}
         onGeospatialAnalysis={handleGeospatialAnalysis}
         onScheduleExport={handleScheduleExport}
@@ -116,22 +114,16 @@ export const DataExplorer = () => {
       <div className="flex gap-6 flex-1">
         <div className="flex-1">
           <div className="space-y-4">
-            <QueryBuilder
-              query={query}
-              onQueryChange={updateQuery}
-            />
+            <QueryBuilder />
             
             {renderDataView()}
           </div>
         </div>
 
-        {showFilters && (
+        {showFilterPanel && (
           <div className="w-80">
             <FilterPanel
-              onClose={() => setShowFilters(false)}
-              onFiltersChange={(filters) => {
-                updateQuery({ ...query, filters });
-              }}
+              onClose={() => setShowFilterPanel(false)}
             />
           </div>
         )}
@@ -139,35 +131,34 @@ export const DataExplorer = () => {
         {showSavedViews && (
           <div className="w-80">
             <SavedViewsPanel
-              views={savedViews}
               onClose={() => setShowSavedViews(false)}
               onLoadView={loadView}
-              onSaveView={saveCurrentView}
+              onSaveView={saveView}
             />
           </div>
         )}
       </div>
 
       <AdvancedAnalyticsPanel
-        isOpen={showAdvancedAnalytics}
+        open={showAdvancedAnalytics}
         onClose={() => setShowAdvancedAnalytics(false)}
         data={data}
       />
 
       <GeospatialAnalysisModal
-        isOpen={showGeospatialAnalysis}
+        open={showGeospatialAnalysis}
         onClose={() => setShowGeospatialAnalysis(false)}
         data={data}
       />
 
       <ScheduledExportsModal
-        isOpen={showScheduledExports}
+        open={showScheduledExports}
         onClose={() => setShowScheduledExports(false)}
         currentQuery={query}
       />
 
       <BulkDataEditModal
-        isOpen={showBulkEdit}
+        open={showBulkEdit}
         onClose={() => setShowBulkEdit(false)}
         selectedData={selectedDataPoints}
         onDataUpdated={(updatedData) => {
@@ -178,7 +169,7 @@ export const DataExplorer = () => {
       />
 
       <AdvancedAnalysisModal
-        isOpen={showAdvancedAnalysis}
+        open={showAdvancedAnalysis}
         onClose={() => setShowAdvancedAnalysis(false)}
         data={selectedDataPoints.length > 0 ? selectedDataPoints : data}
       />

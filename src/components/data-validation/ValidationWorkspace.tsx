@@ -24,22 +24,14 @@ import {
   Download,
   Upload
 } from "lucide-react";
-import { ExpertReviewModal } from './ExpertReviewModal';
+import { ExpertReviewModal } from './expert-review/ExpertReviewModal';
 import { AnomalyDetectionModal } from './AnomalyDetectionModal';
 import { SourceReliabilityModal } from './SourceReliabilityModal';
 import { DataImpactModal } from './DataImpactModal';
 import { BatchValidationModal } from './BatchValidationModal';
+import { ValidationItem } from './types';
 
-interface ValidationItem {
-  id: string;
-  field: string;
-  value: string;
-  expected: string;
-  status: 'pending' | 'valid' | 'invalid' | 'anomaly';
-  source: string;
-  confidence: number;
-  lastUpdated: string;
-}
+export { ValidationItem };
 
 export const ValidationWorkspace = () => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -355,10 +347,7 @@ export const ValidationWorkspace = () => {
         isOpen={showExpertReview}
         onClose={() => setShowExpertReview(false)}
         itemId={selectedItemId || ''}
-        onSubmit={(reviewData) => {
-          console.log('Expert review submitted:', reviewData);
-          setShowExpertReview(false);
-        }}
+        dataType="safety-metric"
       />
 
       <AnomalyDetectionModal
