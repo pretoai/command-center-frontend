@@ -141,7 +141,7 @@ export const BatchValidationModal: React.FC<BatchValidationModalProps> = ({
                     <Checkbox
                       id="confirm-dangerous"
                       checked={confirmDangerous}
-                      onCheckedChange={setConfirmDangerous}
+                      onCheckedChange={(checked) => setConfirmDangerous(checked === true)}
                     />
                     <Label htmlFor="confirm-dangerous" className="text-sm text-red-700">
                       I understand the consequences and want to proceed

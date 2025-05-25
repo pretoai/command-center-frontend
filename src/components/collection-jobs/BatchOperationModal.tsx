@@ -22,7 +22,7 @@ interface BatchOperationModalProps {
 }
 
 export const BatchOperationModal: React.FC<BatchOperationModalProps> = ({
-  selectedJobs,
+  selectedJobs = [], // Provide default empty array
   isOpen,
   onClose
 }) => {

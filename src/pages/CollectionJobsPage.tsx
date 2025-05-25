@@ -26,6 +26,7 @@ const CollectionJobsPage = () => {
   const [showQueueManagement, setShowQueueManagement] = useState(false);
   const [showBatchOperations, setShowBatchOperations] = useState(false);
   const [showFailedJobAnalysis, setShowFailedJobAnalysis] = useState(false);
+  const [selectedJobs, setSelectedJobs] = useState<string[]>([]);
   
   // Mock data for active jobs, queue size, and system load
   const stats = {
@@ -69,7 +70,6 @@ const CollectionJobsPage = () => {
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}
           onCreateJob={() => setIsCreateModalOpen(true)}
-          onShowFilters={() => setShowAdvancedFilters(true)}
           onShowQueueManagement={() => setShowQueueManagement(true)}
           onShowBatchOperations={() => setShowBatchOperations(true)}
         />
@@ -136,11 +136,13 @@ const CollectionJobsPage = () => {
       />
 
       <BatchOperationModal
+        selectedJobs={selectedJobs}
         isOpen={showBatchOperations}
         onClose={() => setShowBatchOperations(false)}
       />
 
       <FailedJobAnalysisModal
+        jobId={selectedJobId || ''}
         isOpen={showFailedJobAnalysis}
         onClose={() => setShowFailedJobAnalysis(false)}
       />
