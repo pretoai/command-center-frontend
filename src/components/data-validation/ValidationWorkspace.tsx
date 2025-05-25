@@ -29,9 +29,9 @@ import { AnomalyDetectionModal } from './AnomalyDetectionModal';
 import { SourceReliabilityModal } from './SourceReliabilityModal';
 import { DataImpactModal } from './DataImpactModal';
 import { BatchValidationModal } from './BatchValidationModal';
-import { ValidationItem } from './types';
+import type { ValidationItem } from './types';
 
-export { ValidationItem };
+export type { ValidationItem };
 
 export const ValidationWorkspace = () => {
   const [searchQuery, setSearchQuery] = useState('');

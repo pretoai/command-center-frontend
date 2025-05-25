@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
@@ -13,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { MoreHorizontal, AlertCircle, AlertTriangle, AlertOctagon, CheckCircle, Search, User } from "lucide-react";
+import { MoreHorizontal, AlertCircle, AlertTriangle, AlertOctagon, CheckCircle, Search, User, XCircle } from "lucide-react";
 import { ValidationItem } from './ValidationWorkspace';
 import { 
   Pagination, 
@@ -209,14 +208,17 @@ export const ValidationQueue: React.FC<ValidationQueueProps> = ({
                             View History
                           </DropdownMenuItem>
                           <DropdownMenuSeparator />
-                          <DropdownMenuItem onClick={() => onStatusChange(item.id, 'Validated')}>
-                            Validate
+                          <DropdownMenuItem onClick={() => onStatusChange(item.id, 'validated')}>
+                            <CheckCircle className="h-4 w-4 mr-2" />
+                            Mark as Validated
                           </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => onStatusChange(item.id, 'Rejected')}>
-                            Reject
+                          <DropdownMenuItem onClick={() => onStatusChange(item.id, 'rejected')}>
+                            <XCircle className="h-4 w-4 mr-2" />
+                            Mark as Rejected
                           </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => onStatusChange(item.id, 'Needs More Data')}>
-                            Request More Data
+                          <DropdownMenuItem onClick={() => onStatusChange(item.id, 'needs-more-data')}>
+                            <AlertTriangle className="h-4 w-4 mr-2" />
+                            Needs More Data
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>

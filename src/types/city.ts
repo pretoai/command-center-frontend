@@ -11,4 +11,8 @@ export interface City {
   lastUpdated: string;
   population?: number;
   timezone: string;
+  // Additional properties used in components
+  description?: string;
+  frequency?: string;
+  sources?: string[];
 }

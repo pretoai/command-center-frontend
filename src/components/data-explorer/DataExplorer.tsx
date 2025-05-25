@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { DataExplorerHeader } from './DataExplorerHeader';
 import { QueryBuilder } from './QueryBuilder';
@@ -28,8 +27,13 @@ export const DataExplorer = () => {
     saveView
   } = useDataExplorer();
 
-  // Mock query state for components that need it
+  // Updated query state to match QueryConfig interface
   const [query, setQuery] = useState({
+    selectedMetrics: [],
+    selectedCities: [],
+    dateRange: { start: '', end: '' },
+    aggregationLevel: 'daily',
+    additionalFilters: [],
     filters: [],
     groupBy: '',
     orderBy: '',
@@ -66,6 +70,10 @@ export const DataExplorer = () => {
       return;
     }
     setShowBulkEdit(true);
+  };
+
+  const updateQuery = (updates: any) => {
+    setQuery(prev => ({ ...prev, ...updates }));
   };
 
   const loadView = (viewName: string) => {
@@ -110,7 +118,7 @@ export const DataExplorer = () => {
       <DataExplorerHeader
         onExport={exportData}
         onSaveView={() => setShowSavedViews(true)}
-        onShowFilters={() => setShowFilterPanel(true)}
+        onShowFilter={() => setShowFilterPanel(true)}
         onAdvancedAnalysis={handleAdvancedAnalysis}
         onGeospatialAnalysis={handleGeospatialAnalysis}
         onScheduleExport={handleScheduleExport}
@@ -123,7 +131,7 @@ export const DataExplorer = () => {
           <div className="space-y-4">
             <QueryBuilder 
               config={query}
-              onConfigChange={setQuery}
+              onConfigChange={updateQuery}
               onExecute={() => console.log('Executing query:', query)}
               loading={loading}
             />
@@ -144,7 +152,7 @@ export const DataExplorer = () => {
           <div className="w-80">
             <SavedViewsPanel
               onClose={() => setShowSavedViews(false)}
-              onSaveView={saveView}
+              onLoadView={loadView}
             />
           </div>
         )}
@@ -157,20 +165,20 @@ export const DataExplorer = () => {
       />
 
       <GeospatialAnalysisModal
-        isOpen={showGeospatialAnalysis}
-        onClose={() => setShowGeospatialAnalysis(false)}
+        open={showGeospatialAnalysis}
+        onOpenChange={setShowGeospatialAnalysis}
         data={data}
       />
 
       <ScheduledExportsModal
-        isOpen={showScheduledExports}
-        onClose={() => setShowScheduledExports(false)}
+        open={showScheduledExports}
+        onOpenChange={setShowScheduledExports}
         currentQuery={query}
       />
 
       <BulkDataEditModal
-        isOpen={showBulkEdit}
-        onClose={() => setShowBulkEdit(false)}
+        open={showBulkEdit}
+        onOpenChange={setShowBulkEdit}
         selectedData={selectedDataPoints}
         onDataUpdated={(updatedData) => {
           console.log('Data updated:', updatedData);
