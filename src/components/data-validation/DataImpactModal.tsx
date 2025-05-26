@@ -74,6 +74,9 @@ export const DataImpactModal: React.FC<DataImpactModalProps> = ({
     : oldValue && newValue && Math.abs(newValue - oldValue) > 2
       ? "Moderate"
       : "Minor";
+
+  // Safe location splitting with null checks
+  const locationFirstPart = location ? location.split(',')[0] : 'Unknown Location';
   
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -90,7 +93,7 @@ export const DataImpactModal: React.FC<DataImpactModalProps> = ({
             <Card>
               <CardContent className="p-4">
                 <div className="text-muted-foreground text-sm mb-1">Location</div>
-                <div className="text-lg font-medium">{location}</div>
+                <div className="text-lg font-medium">{location || 'Unknown Location'}</div>
                 <div className="text-muted-foreground text-sm mt-3 mb-1">Data Type</div>
                 <div className="text-lg font-medium">{dataType}</div>
               </CardContent>
@@ -201,7 +204,7 @@ export const DataImpactModal: React.FC<DataImpactModalProps> = ({
               <CardContent className="p-4">
                 <div className="flex items-center justify-center mb-4">
                   <Map className="h-6 w-6 mr-2 text-muted-foreground" />
-                  <span className="text-muted-foreground">Affected areas around {location.split(',')[0]}</span>
+                  <span className="text-muted-foreground">Affected areas around {locationFirstPart}</span>
                 </div>
                 
                 <table className="w-full">
@@ -243,7 +246,7 @@ export const DataImpactModal: React.FC<DataImpactModalProps> = ({
               <p className="font-medium">Validation Considerations</p>
               <p className="text-muted-foreground mt-1">
                 This data change will affect {impactedMetrics.filter(m => m.change !== 0).length} related metrics
-                and has a {overallImpact.toLowerCase()} impact on the overall safety score for {location.split(',')[0]}.
+                and has a {overallImpact.toLowerCase()} impact on the overall safety score for {locationFirstPart}.
                 Consider reviewing related data points before finalizing this change.
               </p>
             </div>

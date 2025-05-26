@@ -56,10 +56,13 @@ export const ValidationWorkspace = () => {
       confidence: 95,
       lastUpdated: '2024-05-15T14:30:00Z',
       dataType: 'Infrastructure',
-      location: 'Downtown',
+      location: 'Downtown, City Center',
       detectionTime: '2024-05-15T14:30:00Z',
       issueType: 'Quality Issue',
-      severity: 'High'
+      severity: 'High',
+      oldValue: 45,
+      newValue: 75,
+      assignedTo: 'John Smith'
     },
     {
       id: '2',
@@ -71,10 +74,13 @@ export const ValidationWorkspace = () => {
       confidence: 88,
       lastUpdated: '2024-05-15T15:45:00Z',
       dataType: 'Traffic',
-      location: 'Main Street',
+      location: 'Main Street, Downtown',
       detectionTime: '2024-05-15T15:45:00Z',
       issueType: 'Performance Issue',
-      severity: 'Medium'
+      severity: 'Medium',
+      oldValue: 60,
+      newValue: 80,
+      assignedTo: 'Sarah Johnson'
     },
     {
       id: '3',
@@ -84,7 +90,15 @@ export const ValidationWorkspace = () => {
       status: 'invalid',
       source: 'Emergency Services API',
       confidence: 92,
-      lastUpdated: '2024-05-15T16:00:00Z'
+      lastUpdated: '2024-05-15T16:00:00Z',
+      dataType: 'Emergency Services',
+      location: 'Citywide',
+      detectionTime: '2024-05-15T16:00:00Z',
+      issueType: 'Performance Issue',
+      severity: 'High',
+      oldValue: 312,
+      newValue: 240,
+      assignedTo: 'Mike Davis'
     },
     {
       id: '4',
@@ -94,7 +108,15 @@ export const ValidationWorkspace = () => {
       status: 'anomaly',
       source: 'Police Department Data',
       confidence: 98,
-      lastUpdated: '2024-05-15T16:15:00Z'
+      lastUpdated: '2024-05-15T16:15:00Z',
+      dataType: 'Crime Statistics',
+      location: 'North District',
+      detectionTime: '2024-05-15T16:15:00Z',
+      issueType: 'Trend Analysis',
+      severity: 'Critical',
+      oldValue: 100,
+      newValue: 115,
+      assignedTo: 'Lisa Wilson'
     },
     {
       id: '5',
@@ -104,7 +126,15 @@ export const ValidationWorkspace = () => {
       status: 'invalid',
       source: 'Transportation Authority',
       confidence: 90,
-      lastUpdated: '2024-05-15T16:30:00Z'
+      lastUpdated: '2024-05-15T16:30:00Z',
+      dataType: 'Transportation',
+      location: 'Metro Line 1',
+      detectionTime: '2024-05-15T16:30:00Z',
+      issueType: 'Safety Incident',
+      severity: 'High',
+      oldValue: 0,
+      newValue: 3,
+      assignedTo: 'Tom Brown'
     },
     {
       id: '6',
@@ -114,7 +144,15 @@ export const ValidationWorkspace = () => {
       status: 'pending',
       source: 'Environmental Monitoring',
       confidence: 85,
-      lastUpdated: '2024-05-15T16:45:00Z'
+      lastUpdated: '2024-05-15T16:45:00Z',
+      dataType: 'Environmental',
+      location: 'Industrial Zone',
+      detectionTime: '2024-05-15T16:45:00Z',
+      issueType: 'Quality Measurement',
+      severity: 'Medium',
+      oldValue: 50,
+      newValue: 75,
+      assignedTo: null
     },
     {
       id: '7',
@@ -124,7 +162,15 @@ export const ValidationWorkspace = () => {
       status: 'invalid',
       source: 'Water Treatment Plant',
       confidence: 93,
-      lastUpdated: '2024-05-15T17:00:00Z'
+      lastUpdated: '2024-05-15T17:00:00Z',
+      dataType: 'Environmental',
+      location: 'Water District 3',
+      detectionTime: '2024-05-15T17:00:00Z',
+      issueType: 'Contamination',
+      severity: 'Critical',
+      oldValue: 0,
+      newValue: 5,
+      assignedTo: 'Anna Garcia'
     },
     {
       id: '8',
@@ -134,7 +180,15 @@ export const ValidationWorkspace = () => {
       status: 'invalid',
       source: 'Infrastructure Survey',
       confidence: 89,
-      lastUpdated: '2024-05-15T17:15:00Z'
+      lastUpdated: '2024-05-15T17:15:00Z',
+      dataType: 'Infrastructure',
+      location: 'Highway 101',
+      detectionTime: '2024-05-15T17:15:00Z',
+      issueType: 'Maintenance Issue',
+      severity: 'Medium',
+      oldValue: 85,
+      newValue: 60,
+      assignedTo: 'Carlos Rodriguez'
     },
     {
       id: '9',
@@ -144,7 +198,15 @@ export const ValidationWorkspace = () => {
       status: 'invalid',
       source: 'Public Works Department',
       confidence: 91,
-      lastUpdated: '2024-05-15T17:30:00Z'
+      lastUpdated: '2024-05-15T17:30:00Z',
+      dataType: 'Infrastructure',
+      location: 'Residential Area A',
+      detectionTime: '2024-05-15T17:30:00Z',
+      issueType: 'Maintenance Issue',
+      severity: 'Low',
+      oldValue: 70,
+      newValue: 45,
+      assignedTo: 'Emma Thompson'
     },
     {
       id: '10',
@@ -154,7 +216,15 @@ export const ValidationWorkspace = () => {
       status: 'anomaly',
       source: 'Community Feedback',
       confidence: 87,
-      lastUpdated: '2024-05-15T17:45:00Z'
+      lastUpdated: '2024-05-15T17:45:00Z',
+      dataType: 'Safety',
+      location: 'Central Park',
+      detectionTime: '2024-05-15T17:45:00Z',
+      issueType: 'Safety Concern',
+      severity: 'Medium',
+      oldValue: 90,
+      newValue: 65,
+      assignedTo: 'David Lee'
     }
   ]);
 
@@ -369,13 +439,16 @@ export const ValidationWorkspace = () => {
       <SourceReliabilityModal
         isOpen={showSourceReliability}
         onClose={() => setShowSourceReliability(false)}
-        sourceId={selectedSourceId || ''}
+        source={selectedSourceId || ''}
       />
 
       <DataImpactModal
         isOpen={showDataImpact}
         onClose={() => setShowDataImpact(false)}
-        item={selectedValidationItem}
+        dataType={selectedValidationItem?.dataType || ''}
+        location={selectedValidationItem?.location || ''}
+        oldValue={selectedValidationItem?.oldValue}
+        newValue={selectedValidationItem?.newValue}
       />
 
       <BatchValidationModal
