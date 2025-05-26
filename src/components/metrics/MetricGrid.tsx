@@ -29,6 +29,7 @@ export const MetricGrid: React.FC<MetricGridProps> = ({
     switch (status) {
       case 'active': return 'bg-green-100 text-green-800';
       case 'configuring': return 'bg-yellow-100 text-yellow-800';
+      case 'inactive': return 'bg-gray-100 text-gray-800';
       default: return 'bg-gray-100 text-gray-800';
     }
   };
@@ -75,8 +76,8 @@ export const MetricGrid: React.FC<MetricGridProps> = ({
               <Badge className={getStatusColor(metric.status)}>
                 {metric.status}
               </Badge>
-              <Badge className={getPriorityColor(metric.priority)}>
-                {metric.priority}
+              <Badge className={getPriorityColor(metric.priority || 'medium')}>
+                {metric.priority || 'medium'}
               </Badge>
             </div>
           </CardHeader>
@@ -92,11 +93,11 @@ export const MetricGrid: React.FC<MetricGridProps> = ({
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Data Type:</span>
-                <span className="capitalize">{metric.dataType}</span>
+                <span className="capitalize">{metric.dataType || 'unknown'}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Sources:</span>
-                <span>{metric.dataSourceCount || metric.sources.length}</span>
+                <span>{metric.dataSourceCount || (metric.sources?.length) || 0}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Cities:</span>

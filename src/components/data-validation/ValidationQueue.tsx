@@ -118,9 +118,11 @@ export const ValidationQueue: React.FC<ValidationQueueProps> = ({
     
     // Safe split with fallback
     const initials = assignee
+      .toString()
       .split(' ')
       .map(name => name.charAt(0))
-      .join('');
+      .join('')
+      .toUpperCase();
     
     return (
       <div className="flex items-center gap-2">

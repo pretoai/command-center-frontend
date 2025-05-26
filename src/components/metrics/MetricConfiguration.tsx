@@ -16,7 +16,7 @@ const mockMetrics: Metric[] = [
     description: 'A comprehensive measure of city safety',
     category: 'overall-safety',
     status: 'active',
-    dataSources: ['City Police API', 'Traffic Monitoring System'],
+    sources: ['City Police API', 'Traffic Monitoring System'],
     confidenceScore: 89,
     usedInCities: 15,
     lastUpdated: '2024-05-15T14:30:00Z'
@@ -26,8 +26,8 @@ const mockMetrics: Metric[] = [
     name: 'Street Harassment Rate',
     description: 'Incidents of harassment reported per capita',
     category: 'harassment',
-    status: 'draft',
-    dataSources: ['Social Media Sentiment Tracker', 'Manual Safety Reports'],
+    status: 'configuring',
+    sources: ['Social Media Sentiment Tracker', 'Manual Safety Reports'],
     confidenceScore: 76,
     usedInCities: 8,
     lastUpdated: '2024-05-14T22:00:00Z'
@@ -37,8 +37,8 @@ const mockMetrics: Metric[] = [
     name: 'Petty Crime Incidents',
     description: 'Number of reported petty crime incidents',
     category: 'petty-crime',
-    status: 'deprecated',
-    dataSources: ['City Police API'],
+    status: 'inactive',
+    sources: ['City Police API'],
     confidenceScore: 94,
     usedInCities: 22,
     lastUpdated: '2024-05-10T09:45:00Z'
@@ -49,7 +49,7 @@ const mockMetrics: Metric[] = [
     description: 'Safety incidents on public transit systems',
     category: 'transportation',
     status: 'active',
-    dataSources: ['Public Transport Feed', 'Emergency Services API'],
+    sources: ['Public Transport Feed', 'Emergency Services API'],
     confidenceScore: 67,
     usedInCities: 10,
     lastUpdated: '2024-05-15T06:15:00Z'
@@ -60,7 +60,7 @@ const mockMetrics: Metric[] = [
     description: 'Response times for health-related emergencies',
     category: 'health-medical',
     status: 'active',
-    dataSources: ['Emergency Services API'],
+    sources: ['Emergency Services API'],
     confidenceScore: 82,
     usedInCities: 18,
     lastUpdated: '2024-05-15T18:00:00Z'
@@ -70,8 +70,8 @@ const mockMetrics: Metric[] = [
     name: 'Digital Safety Index',
     description: 'Measures of digital security and privacy',
     category: 'digital-safety',
-    status: 'draft',
-    dataSources: ['Community Feedback Portal'],
+    status: 'configuring',
+    sources: ['Community Feedback Portal'],
     confidenceScore: 55,
     usedInCities: 5,
     lastUpdated: '2024-05-12T12:30:00Z'
@@ -82,7 +82,7 @@ const mockMetrics: Metric[] = [
     description: 'Perception of safety in cultural spaces',
     category: 'cultural-safety',
     status: 'active',
-    dataSources: ['Social Media Sentiment Tracker', 'Community Feedback Portal'],
+    sources: ['Social Media Sentiment Tracker', 'Community Feedback Portal'],
     confidenceScore: 70,
     usedInCities: 12,
     lastUpdated: '2024-05-14T03:00:00Z'
