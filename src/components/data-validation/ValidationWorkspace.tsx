@@ -54,7 +54,12 @@ export const ValidationWorkspace = () => {
       status: 'invalid',
       source: 'City Audit 2024',
       confidence: 95,
-      lastUpdated: '2024-05-15T14:30:00Z'
+      lastUpdated: '2024-05-15T14:30:00Z',
+      dataType: 'Infrastructure',
+      location: 'Downtown',
+      detectionTime: '2024-05-15T14:30:00Z',
+      issueType: 'Quality Issue',
+      severity: 'High'
     },
     {
       id: '2',
@@ -64,7 +69,12 @@ export const ValidationWorkspace = () => {
       status: 'anomaly',
       source: 'Traffic Sensor Data',
       confidence: 88,
-      lastUpdated: '2024-05-15T15:45:00Z'
+      lastUpdated: '2024-05-15T15:45:00Z',
+      dataType: 'Traffic',
+      location: 'Main Street',
+      detectionTime: '2024-05-15T15:45:00Z',
+      issueType: 'Performance Issue',
+      severity: 'Medium'
     },
     {
       id: '3',
@@ -365,7 +375,7 @@ export const ValidationWorkspace = () => {
       <DataImpactModal
         isOpen={showDataImpact}
         onClose={() => setShowDataImpact(false)}
-        validationItem={selectedValidationItem}
+        item={selectedValidationItem}
       />
 
       <BatchValidationModal

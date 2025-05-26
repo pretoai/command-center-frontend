@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
@@ -13,7 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { MoreHorizontal, AlertCircle, AlertTriangle, AlertOctagon, CheckCircle, Search, User, XCircle } from "lucide-react";
-import { ValidationItem } from './ValidationWorkspace';
+import { ValidationItem } from './types';
 import { 
   Pagination, 
   PaginationContent, 
@@ -42,15 +43,19 @@ export const ValidationQueue: React.FC<ValidationQueueProps> = ({
   selectedItems = [],
   onSelectionChange
 }) => {
-  // Filter items based on search query
-  const filteredItems = items.filter(item => 
-    !searchQuery || 
-    item.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    item.dataType.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    item.location.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    item.source.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    item.issueType.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  // Filter items based on search query with null checks
+  const filteredItems = items.filter(item => {
+    if (!searchQuery) return true;
+    
+    const searchLower = searchQuery.toLowerCase();
+    return (
+      (item.id && item.id.toLowerCase().includes(searchLower)) ||
+      (item.dataType && item.dataType.toLowerCase().includes(searchLower)) ||
+      (item.location && item.location.toLowerCase().includes(searchLower)) ||
+      (item.source && item.source.toLowerCase().includes(searchLower)) ||
+      (item.issueType && item.issueType.toLowerCase().includes(searchLower))
+    );
+  });
   
   const handleSelectAll = (checked: boolean) => {
     if (onSelectionChange) {
@@ -72,7 +77,9 @@ export const ValidationQueue: React.FC<ValidationQueueProps> = ({
     }
   };
   
-  const getSeverityIcon = (severity: string) => {
+  const getSeverityIcon = (severity?: string) => {
+    if (!severity) return null;
+    
     switch (severity) {
       case 'Critical':
         return <AlertOctagon className="h-5 w-5 text-red-500" />;
@@ -89,27 +96,27 @@ export const ValidationQueue: React.FC<ValidationQueueProps> = ({
   
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case 'New':
+      case 'pending':
         return <Badge className="bg-blue-500">New</Badge>;
-      case 'In Review':
+      case 'in-review':
         return <Badge className="bg-yellow-500">In Review</Badge>;
-      case 'Needs More Data':
+      case 'needs-more-data':
         return <Badge className="bg-purple-500">Needs More Data</Badge>;
-      case 'Validated':
+      case 'validated':
         return <Badge className="bg-green-500">Validated</Badge>;
-      case 'Rejected':
+      case 'rejected':
         return <Badge className="bg-red-500">Rejected</Badge>;
       default:
         return <Badge>{status}</Badge>;
     }
   };
   
-  const getAssignee = (assignee: string | null) => {
+  const getAssignee = (assignee?: string | null) => {
     if (!assignee) {
       return <span className="text-muted-foreground text-sm">Unassigned</span>;
     }
     
-    // In a real app, you'd fetch the user's details from an API
+    // Safe split with fallback
     const initials = assignee
       .split(' ')
       .map(name => name.charAt(0))
@@ -170,12 +177,12 @@ export const ValidationQueue: React.FC<ValidationQueueProps> = ({
                   <TableCell className="p-2">
                     {getSeverityIcon(item.severity)}
                   </TableCell>
-                  <TableCell className="font-mono text-xs">{item.id}</TableCell>
-                  <TableCell>{item.dataType}</TableCell>
-                  <TableCell>{item.location}</TableCell>
-                  <TableCell>{item.source}</TableCell>
-                  <TableCell className="whitespace-nowrap">{item.detectionTime}</TableCell>
-                  <TableCell>{item.issueType}</TableCell>
+                  <TableCell className="font-mono text-xs">{item.id || 'N/A'}</TableCell>
+                  <TableCell>{item.dataType || 'Unknown'}</TableCell>
+                  <TableCell>{item.location || 'Unknown'}</TableCell>
+                  <TableCell>{item.source || 'Unknown'}</TableCell>
+                  <TableCell className="whitespace-nowrap">{item.detectionTime || item.lastUpdated || 'Unknown'}</TableCell>
+                  <TableCell>{item.issueType || 'Unknown'}</TableCell>
                   <TableCell>{getAssignee(item.assignedTo)}</TableCell>
                   <TableCell>{getStatusBadge(item.status)}</TableCell>
                   <TableCell onClick={(e) => e.stopPropagation()} className="p-2">
@@ -184,6 +191,7 @@ export const ValidationQueue: React.FC<ValidationQueueProps> = ({
                         variant="ghost" 
                         size="sm"
                         className="h-8 w-8 p-0"
+                        onClick={() => onAssign(item.id, 'Current User')}
                       >
                         <User className="h-4 w-4" />
                       </Button>
